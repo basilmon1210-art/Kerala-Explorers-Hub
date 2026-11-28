@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "kerala-explorers-hub",
+  "compatibility_date": "2025-06-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+
+  // Self-reference binding used by OpenNext for ISR (service name must equal "name").
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kerala-explorers-hub" }],
+
+  // Incremental + data cache.   wrangler r2 bucket create kerala-explorers-hub-opennext-cache
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "kerala-explorers-hub-opennext-cache" }
+  ],
+
+  // Tag cache for revalidateTag.   wrangler d1 create kerala-explorers-hub-tags
+  // Then paste the printed database_id below. The table is created automatically on deploy.
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "kerala-explorers-hub-tags", "database_id": "REPLACE_WITH_D1_DATABASE_ID" }
+  ],
+
+  // Revalidation queue.
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+
+  // Image optimisation for next/image.
+  "images": { "binding": "IMAGES" },
+
+  // PUBLIC values only. Secrets (service account) are set with `wrangler secret put` — see docs/DEPLOYMENT.md.
+  "vars": {
+    "NEXT_PUBLIC_FIREBASE_API_KEY": "",
+    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN": "",
+    "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "",
+    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET": "",
+    "NEXT_PUBLIC_FIREBASE_APP_ID": "",
+    "FIREBASE_PROJECT_ID": "",
+    "SITE_URL": "",
+    "SUPER_ADMIN_EMAIL": "Basilmon1210@proton.me",
+    "GOOGLE_OAUTH_CLIENT_ID": ""
+  }
+}

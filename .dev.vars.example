@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run cf:preview` (Wrangler's local secrets file; git-ignored)
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+SUPER_ADMIN_EMAIL=
+GOOGLE_OAUTH_CLIENT_SECRET=
+DRIVE_TOKEN_ENCRYPTION_KEY=
+CRON_SECRET=
+REVALIDATE_SECRET=
