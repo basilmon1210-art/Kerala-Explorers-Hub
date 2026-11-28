@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSimpleInsert, parseValuesAlias } from "./lib-sql-seed.mjs";
 
-const dir = new URL("../legacy/supabase-seed/", import.meta.url).pathname;
+const dir = fileURLToPath(new URL("../legacy/supabase-seed/", import.meta.url));
 const read = (f) => readFileSync(join(dir, f), "utf8");
 const now = new Date().toISOString();
 
