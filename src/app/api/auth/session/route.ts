@@ -37,8 +37,12 @@ export async function POST(req: NextRequest) {
   let cookie: string;
   try {
     cookie = await createSessionCookie(body.idToken);
-  } catch {
-    return NextResponse.json({ error: "Sign-in failed. Please try again." }, { status: 401 });
+  } catch (err) {
+    console.error("[AUTH] createSessionCookie failed:", err);
+    return NextResponse.json(
+      { error: "Sign-in failed. Please try again." },
+      { status: 401 },
+    );
   }
   const user = await verifySessionCookie(cookie);
   if (!user) return NextResponse.json({ error: "Sign-in failed" }, { status: 401 });
