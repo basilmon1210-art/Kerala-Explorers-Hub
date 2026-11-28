@@ -58,7 +58,12 @@ export async function createSessionCookie(idToken: string): Promise<string> {
       cache: "no-store",
     },
   );
-  if (!res.ok) throw new Error(`createSessionCookie failed (${res.status})`);
+    if (!res.ok) {
+    const errorBody = await res.text();
+    throw new Error(
+      `createSessionCookie failed (${res.status}): ${errorBody.slice(0, 1000)}`,
+    );
+  }
   const { sessionCookie } = (await res.json()) as { sessionCookie: string };
   return sessionCookie;
 }
