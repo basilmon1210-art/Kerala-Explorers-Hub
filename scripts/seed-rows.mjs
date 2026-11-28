@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseSimpleInsert, parseValuesAlias } from "./lib-sql-seed.mjs";
 
 const dir = new URL("../legacy/supabase-seed/", import.meta.url).pathname;
