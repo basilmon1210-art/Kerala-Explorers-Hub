@@ -1,0 +1,27 @@
+import {startChat} from "../support/chat-rest.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+test("image replay, payload conflicts, grace, reference fence and pruning",async t=>{
+ const fixture=await startChat();t.after(()=>fixture.close());
+ const db=fixture.db;
+ const one=async sql=>Object.values((await db.query(sql)).rows[0])[0];
+ const key=crypto.randomUUID(), path="a/"+key+"-"+"f".repeat(64)+".jpg";
+ const orphan="a/"+crypto.randomUUID()+".jpg";
+ await db.exec(`reset role;insert into storage.objects values ('chat-images','${path}',now()-interval '4 days'),('chat-images','${orphan}',now()); set role service_role`);
+ const send=`select chat_send('a','b','a','photo','${path}','image/jpeg','${key}')`;
+ const ids=await Promise.all([one(send),one(send),one(send)]);
+ assert.equal(new Set(ids).size,1);
+ assert.equal(await one("select unread from conversation_members where user_id='b'"),1);
+ await assert.rejects(one(send.replace("photo","changed")));
+ assert.equal(await one("select chat_collect()"),null);
+ await db.exec(`reset role; update storage.objects set created_at=now()-interval '3 days';set role service_role`);
+ assert.equal(await one("select chat_collect()"),orphan);
+ await assert.rejects(db.exec(`update messages set image_path='${orphan}'`));
+ await db.exec(`select chat_send('a','b','b','keep',null,null,gen_random_uuid());insert into chat_access(uid,blocked_until) values('a','infinity')`);
+ assert.equal(await one("select chat_detach('a')"),path);
+ assert.equal(await one("select chat_prune('a')"),false);
+ assert.equal(await one("select body from messages"),"keep");
+ await db.exec("reset role;set role authenticated");
+ await assert.rejects(one("select chat_collect()"));
+ await assert.rejects(one(send));
+});

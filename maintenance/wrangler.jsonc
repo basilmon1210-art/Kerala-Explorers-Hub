@@ -1,0 +1,9 @@
+{
+  "name":"kerala-explorers-hub-maintenance",
+  "main":"worker.mjs",
+  "compatibility_date":"2025-06-01",
+  "workers_dev":false,
+  "preview_urls":false,
+  "services":[{"binding":"KEH","service":"kerala-explorers-hub"}],
+  "triggers":{"crons":["*/5 * * * *"]}
+}

@@ -1,0 +1,241 @@
+PASS  homepage renders with shared hero-height class
+PASS  homepage lists database categories (not hardcoded)
+PASS  page /login renders its form without server errors
+PASS  page /signup renders its form without server errors
+PASS  page /forgot-password renders its form without server errors
+PASS  page /submit-business renders its form without server errors
+PASS  destination page: half-screen hero (intentional design)
+PASS  destination page: three tabs present
+PASS  destination page: Overview sections (About, Essential Information, Entry fee)
+PASS  initial destination load does not query hotels or restaurants (lazy tabs)
+PASS  unverified entry fee shows 'Not confirmed' (never invented)
+PASS  entry fee explicitly shows FREE
+PASS  things to do shown when present
+PASS  History hidden when no history
+PASS  food page: no tablist / Hotels / Restaurants tabs
+PASS  food page: shows dish overview (ingredients, origin)
+PASS  food page: no entry fee / opening hours blocks
+PASS  food page keeps the same half-screen hero
+PASS  nearby API refuses food pages (404)
+PASS  hotels within 5 km, nearest first
+PASS  hotels: all distances ≤ 5 km and ascending
+PASS  hotels: 5.3 km / 20 km same-district / pending / no-coords excluded
+PASS  hotels: neighbouring-district 3 km business included
+PASS  hotels: no duplicates
+PASS  hotels: priced listing exposes only stored data
+PASS  restaurants within 5 km, nearest first, 6 km excluded
+PASS  pagination: page beyond results is empty, hasMore=false
+PASS  destination without coordinates → no-coordinates status, no fabricated results
+PASS  bad input rejected (400)
+PASS  /admin without session → redirect to /login
+PASS  /admin as normal user → redirected home (role from server, not client)
+PASS  forged session cookie rejected
+PASS  /api/auth/me returns server-verified admin role
+PASS  /api/auth/me anonymous → null
+PASS  admin page /admin renders (200)
+PASS  admin page /admin/categories renders (200)
+PASS  admin page /admin/subcategories renders (200)
+PASS  admin page /admin/districts renders (200)
+PASS  admin page /admin/destinations renders (200)
+PASS  admin page /admin/hotels renders (200)
+PASS  admin page /admin/restaurants renders (200)
+PASS  admin page /admin/business-submissions renders (200)
+PASS  admin page /admin/users renders (200)
+PASS  admin page /admin/destinations/munnar-tea-gardens renders (200)
+PASS  admin page /admin/hotels/hotel-priced renders (200)
+PASS  admin page /admin/hotels/new renders (200)
+PASS  admin page /admin/audit-logs renders (200)
+PASS  admin page /admin/settings renders (200)
+PASS  admin categories page lists DB categories + create form
+PASS  destination edit form has content type, entry-fee type, things-to-do, coordinates
+PASS  action: create category persists to Firestore
+PASS  action: duplicate category slug rejected with error
+PASS  cache invalidation: newly created category appears on the public page immediately
+PASS  action: edit category updates the document
+PASS  cache invalidation: edited category appears on public page immediately
+PASS  action: published destination without coordinates rejected
+PASS  action: create FOOD destination stores explicit content_type
+PASS  new food page renders overview-only
+PASS  action: changing content type to destination switches the layout (tabs appear, cache refreshed)
+PASS  action: create hotel computes geohash server-side from coordinates
+PASS  cache invalidation: new approved hotel appears in nearby results immediately, nearest first
+PASS  action: approved hotel without coordinates rejected
+PASS  view counter increments atomically
+PASS  view counter does not create junk docs for unknown ids
+PASS  session endpoint rejects cross-origin POST
+PASS  comments: signed-in user can post; id taken from session
+PASS  comments: anonymous POST rejected (401)
+PASS  comments: list returns posted comment with author profile
+PASS  comments: like toggles and counts
+PASS  comments: a different user cannot delete someone else's comment
+PASS  comments: owner can delete (cascades likes)
+PASS  Next.js dev indicator is disabled in config (devIndicators: false)
+PASS  no dev overlay/toolbar markup in production HTML
+PASS  signed-out /stories/write → 307 to /login with return path
+PASS  signed-in active user can open the story form
+PASS  suspended user is redirected away from the story form
+PASS  banned user is redirected away from the story form
+PASS  editing someone else's story is refused server-side
+PASS  editing own story opens prefilled form
+PASS  tab order is exactly Overview, Photos, Restaurants, Hotels
+PASS  destination: exactly ONE comment section, rendered inside the Overview panel
+PASS  food page: no Photos tab and no comment section
+PASS  photos API refuses food pages (404)
+PASS  drive status: anonymous
+PASS  drive status: signed-in user, configured, not yet connected
+PASS  upload without sign-in → 401
+PASS  upload before connecting Drive → 409 needsConnect
+PASS  suspended user cannot upload (403, server-side)
+PASS  banned user cannot upload (403)
+PASS  connect → Google OAuth with ONLY drive.file, offline, PKCE S256, state
+PASS  OAuth flow cookie is httpOnly and scoped to /api/drive
+PASS  OAuth URL never contains the client secret
+PASS  signed-out connect → sign-in then back to the destination
+PASS  connect refuses open-redirect next=
+PASS  callback with wrong state is rejected (CSRF)
+PASS  callback without the browser-bound flow cookie is rejected
+PASS  callback by a DIFFERENT signed-in user is rejected (session binding)
+PASS  callback without the Drive scope granted is rejected
+PASS  user denying consent returns to the page with drive=denied
+PASS  callback success returns to /destinations/…?drive=connected#photos
+PASS  connection stored; refresh token is ENCRYPTED at rest (no plaintext)
+PASS  push channel registered with Drive (changes.watch)
+PASS  status now reports connected
+PASS  non-image content disguised as .png → 415 (magic-byte check)
+PASS  oversized photo → 413
+PASS  upload to a food page → 404
+PASS  upload succeeds → pending submission
+PASS  the image bytes are in the USER's Drive (and nowhere else)
+PASS  Firestore holds METADATA ONLY (id, owner, destination, caption, mime, size, statuses, timestamps)
+PASS  no image bytes / data URLs anywhere in Firestore
+PASS  pending photo is NOT public
+PASS  admin preview streams the photo from the owner's Drive (private, no-store)
+PASS  preview denied to normal users and anonymous
+PASS  admin photo queue shows the pending photo, caption, contributor and Drive availability
+PASS  reject requires a reason
+PASS  approve → status approved, reviewer + timestamp recorded
+PASS  approval makes the Drive file viewable (anyone-with-link) — file stays in Drive
+PASS  approved photo appears publicly with caption + contributor name + Drive file id
+PASS  public response exposes no tokens / secrets
+PASS  moderation action is recorded in audit logs
+PASS  webhook rejects missing/forged channel token
+PASS  Drive deletion → push webhook → photo becomes unavailable ('deleted')
+PASS  deleted photo disappears from the public gallery immediately (cache invalidated)
+PASS  webhook ignores a stale channel id
+PASS  second photo approved and public
+PASS  reconcile endpoint refuses callers without the cron secret
+PASS  scheduled reconciliation detects the TRASHED file and unpublishes it
+PASS  trashed photo gone from public gallery
+PASS  admin 'Check Drive' on a still-trashed file keeps it unavailable
+PASS  file restored from Trash → returns to PENDING (needs re-approval, not auto-public)
+PASS  admin removal takes an approved photo off the site (rejected + removed_by_admin)…
+PASS  …but the ORIGINAL FILE STAYS in the user's Drive and is un-shared
+PASS  rejection stores the reason and does not touch Drive
+PASS  revoked Google access → connection marked revoked, token wiped
+PASS  revoked access → their photos are unpublished ('revoked')
+PASS  uploading after revocation asks the user to reconnect
+PASS  status shows revoked
+PASS  reconnecting works after revocation
+PASS  disconnect: photos unpublished, un-shared, token revoked at Google, connection deleted
+PASS  disconnect refuses cross-origin / anonymous callers
+PASS  Firebase Storage / R2 are never used for community photos (static check)
+PASS  admin badges page offers the default-badge install
+PASS  six default badges created in Firestore
+PASS  Certified Local cannot be assigned without a verification note
+PASS  admin assigns a manually verified badge (admin id + note recorded)
+PASS  badge shows next to the username in comments
+PASS  badge shows next to the contributor on destination photos
+PASS  a normal user cannot reach badge administration or its actions
+PASS  revoking removes the badge from public display
+PASS  automatic badge earned from approved contributions (3 approved photos)
+PASS  manual badges are never auto-granted
+PASS  a revoked automatic badge is NOT silently re-granted
+PASS  edit allowed at 23 h
+PASS  editing does NOT reset the 24 h window (created_at is immutable; edited_at is set)
+PASS  edit BLOCKED after 24 h (server-side)
+PASS  owner delete BLOCKED after 24 h
+PASS  owner delete allowed within 24 h
+PASS  one user cannot edit another user's comment
+PASS  administrator CAN delete an old comment (moderation)
+PASS  admin comment moderation changes status and records moderation history
+PASS  suspended user cannot comment
+PASS  banned user cannot comment
+PASS  suspended user cannot like or report
+PASS  a suspended user cannot edit/delete even their own recent comment
+PASS  food dishes cannot receive comments (server-side)
+PASS  ordinary admin cannot suspend / ban / restore / demote the Super Administrator (role document unchanged)
+PASS  those attempts were audited as denied
+PASS  no one — not another admin, not the Super Administrator themself — can change the protected account
+PASS  ordinary admin cannot suspend another administrator (audited denial)
+PASS  ordinary admin cannot add administrators (server refused the attempt)
+PASS  administrator-management page is closed to ordinary admins (redirect, no admin data rendered)
+PASS  suspension expiry in the past is rejected
+PASS  admin suspends a user with reason + expiry (recorded with actor)
+PASS  a freshly suspended user is blocked from comments, uploads and story writing at once
+PASS  suspended user can still browse
+PASS  a suspension whose expiry has passed lifts automatically
+PASS  admin can ban a user
+PASS  ordinary admin cannot lift a ban (attempt was made and refused, audited)
+PASS  Super Administrator can restore a banned user
+PASS  admin can make a user a moderator
+PASS  Super Administrator can add an administrator
+PASS  Super Administrator can remove an administrator
+PASS  user detail page lists contributions, badges and admin history
+PASS  Super Administrator's page shows NO controls to ordinary admins
+PASS  user list supports search and filters
+PASS  an UNVERIFIED email matching the designated address gets no admin access
+PASS  a stored is_super_admin flag alone (wrong email) grants no power
+PASS  the verified designated email (Basilmon1210@proton.me) reaches the admin area
+PASS  nearby: page 2 and a repeat of page 1 cost ZERO additional Firestore reads (cached result list)
+PASS  nearby results carry only card fields (no description/email/geohash)
+PASS  chat: signed-out request is rejected (401)
+PASS  chat: cannot message yourself
+PASS  chat: suspended / banned recipients are unavailable (404)
+PASS  chat: unknown recipient is unavailable (404)
+PASS  chat: suspended and banned senders cannot send (403)
+PASS  chat: empty and over-long messages rejected
+PASS  chat: cross-origin POST rejected
+PASS  chat rejects UID switching
+PASS  concurrent retries create one unread message
+PASS  signed session + Firestore active role + PostgreSQL delivery
+PASS  other administrator cannot mark thread read
+PASS  recipient receipt resets unread
+PASS  nonparticipant cannot sign attachment
+PASS  regular user cannot upload site artwork
+PASS  regular user cannot upload to GitHub
+PASS  wrong account cannot request deletion
+PASS  old session cannot request deletion
+PASS  staff deletion refused
+PASS  Firebase claim and read lease issued through fixture
+PASS  disabled Firebase identity rejected
+PASS  scheduler advances durable checkpoint
+PASS  active lease prevents duplicate processing
+PASS  failed provider schedules backoff
+PASS  account deletion removes identity documents and sent chat
+PASS  ordinary user cannot change featured order
+PASS  administrator saves featured order
+PASS  homepage respects manual featured order
+METRICS 390 / [275.10000000009313,23,38]
+PASS  Chromium 390 / scroll, heading and width
+METRICS 390 /destinations/munnar-tea-gardens [104.90000000002328,5,24]
+PASS  Chromium 390 /destinations/munnar-tea-gardens scroll, heading and width
+PASS  Chromium 390 no page exceptions
+METRICS 820 / [183.5,23,35]
+PASS  Chromium 820 / scroll, heading and width
+METRICS 820 /destinations/munnar-tea-gardens [109.40000000002328,5,36]
+PASS  Chromium 820 /destinations/munnar-tea-gardens scroll, heading and width
+PASS  Chromium 820 no page exceptions
+METRICS 1440 / [117,23,41]
+PASS  Chromium 1440 / scroll, heading and width
+METRICS 1440 /destinations/munnar-tea-gardens [105,5,29]
+PASS  Chromium 1440 /destinations/munnar-tea-gardens scroll, heading and width
+PASS  Chromium 1440 no page exceptions
+PASS  no inline-editing remnants: the editing API is gone and pages carry no editing markers
+PASS  /admin/events: signed-out → login, ordinary user → home
+PASS  /admin/folders: signed-out → login, ordinary user → home
+PASS  /admin/folders/nature: signed-out → login, ordinary user → home
+PASS  admin can open Events and Content Folders
+PASS  admin navigation lists Events, Content Folders, User Badges
+PASS  uploads never use Firebase Storage / R2 (static check)
+PASS  admin pages are gated by middleware (middleware manifest not empty)
+234/234 checks passed

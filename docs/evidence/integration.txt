@@ -1,0 +1,12 @@
+✔ Messaging SQL, PostgreSQL grants, RLS, receipts and identity (5411.337502ms)
+✔ image replay, payload conflicts, grace, reference fence and pruning (5822.554251ms)
+✔ Import retains text, IDs, receipts, microseconds and legacy attachment references (5.758307ms)
+✔ Migration CLI uses nested Firestore REST reads, never writes the source, retries and refuses drift (3060.676699ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6306.054183

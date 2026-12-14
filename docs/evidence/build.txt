@@ -1,0 +1,8 @@
+Next.js version : 15.5.29
+ ✓ Compiled successfully in 26.1s
+   Generating static pages (0/37) ...
+   Generating static pages (9/37) 
+   Generating static pages (18/37) 
+   Generating static pages (27/37) 
+ ✓ Generating static pages (37/37)
+OpenNext build complete.

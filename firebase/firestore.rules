@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public catalogue queries run through the Worker. Direct GET is limited
+    // to minimal status-only records with no additional document fields.
+    match /districts/{id} { allow get: if resource.data.keys().hasOnly([]); }
+    match /categories/{id} { allow get: if resource.data.keys().hasOnly(['is_active']) && resource.data.is_active == true; }
+    match /subcategories/{id} { allow get: if resource.data.keys().hasOnly([]); }
+    match /destinations/{id} { allow get: if resource.data.keys().hasOnly(['status']) && resource.data.status == "published"; }
+    match /articles/{id} { allow get: if resource.data.keys().hasOnly(['status']) && resource.data.status == "published"; }
+    match /events/{id} { allow get: if resource.data.keys().hasOnly(['status']) && resource.data.status == "published"; }
+    match /destinationGallery/{id} { allow get: if resource.data.keys().hasOnly([]); }
+    match /destinationPhotos/{id} { allow get: if resource.data.keys().hasOnly(['status']) && resource.data.status == "approved"; }
+    match /hotels/{id} { allow get: if resource.data.keys().hasOnly(['approval_status']) && resource.data.approval_status == "approved"; }
+    match /restaurants/{id} { allow get: if resource.data.keys().hasOnly(['approval_status']) && resource.data.approval_status == "approved"; }
+    // Includes archived conversations, badge grants, OAuth material, roles and deletion jobs.
+    match /{document=**} { allow read, write: if false; }
+  }
+}
