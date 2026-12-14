@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════
+   KERALA EXPLORER HUB — Premium Kerala Tourism Brand Identity
+   Official Kerala Tourism color palette with editorial typography
+   (8px grid, WCAG AA, mobile-first)
+   ═══════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* Palette — Official Kerala Tourism Brand Colors */
+  --color-kerala-green: #1E8E5A; /* Kerala Green — primary */
+  --color-kerala-green-light: #2EA96E;
+  --color-kerala-green-dark: #145C3B;
+  --color-coconut-white: #FAFAF7; /* Coconut White — background */
+  --color-deep-charcoal: #17211D; /* Deep Charcoal — text */
+  --color-muted-border: #E4E9E5; /* Muted Border — borders/dividers */
+  --color-gold-accent: #F7C948; /* Gold accent — limited use only */
+  --color-gold-light: #F9E07D;
+  --color-text-muted: #6B7280;
+  --color-surface-light: #F5F5F0;
+  --color-surface-dark: #1A252E;
+
+  /* Typography — Bricolage Grotesque for headings, Inter for body */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Consistent spacing and refined radii */
+  --radius-card: 0.75rem;
+  --radius-button: 0.5rem;
+  --shadow-card: 0 1px 3px rgb(23 35 29 / 0.1), 0 1px 2px rgb(23 35 29 / 0.06);
+  --shadow-card-hover: 0 4px 12px rgb(23 35 29 / 0.15);
+  --shadow-elevated: 0 10px 25px rgb(23 35 29 / 0.1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-coconut-white);
+    color: var(--color-deep-charcoal);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  ::selection {
+    background-color: var(--color-kerala-green);
+    color: var(--color-coconut-white);
+  }
+  /* On-brand scrollbar (WebKit + Firefox) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-muted-border);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-kerala-green);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-kerala-green-dark);
+  }
+  html {
+    scrollbar-color: var(--color-kerala-green) var(--color-muted-border);
+  }
+
+  /* Legacy color name aliases for backward compatibility */
+  /* These map old class names to new brand colors */
+  .bg-sand { background-color: var(--color-coconut-white) !important; }
+  .text-sand { color: var(--color-coconut-white) !important; }
+  .border-sand { border-color: var(--color-coconut-white) !important; }
+  .bg-spice { background-color: var(--color-kerala-green) !important; }
+  .text-spice { color: var(--color-kerala-green) !important; }
+  .border-spice { border-color: var(--color-kerala-green) !important; }
+  .bg-coffee { background-color: var(--color-deep-charcoal) !important; }
+  .text-coffee { color: var(--color-deep-charcoal) !important; }
+  .border-coffee { border-color: var(--color-deep-charcoal) !important; }
+
+  /* Replace prohibited gradient with brand-only gradient */
+  .text-gradient {
+    background: linear-gradient(90deg, var(--color-kerala-green), var(--color-kerala-green-light));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  /* Respect reduced-motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Subtle card lift - refined, not bouncy */
+  .card-lift {
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out;
+    box-shadow: var(--shadow-card);
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Subtle image zoom on hover */
+  .tile-zoom img {
+    transition: transform 400ms ease-out;
+  }
+  .tile-zoom:hover img {
+    transform: scale(1.05);
+  }
+
+  /* Button hover state - subtle lift */
+  .glow-hover {
+    transition:
+      transform 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  .glow-hover:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-elevated);
+  }
+  .glow-hover:active {
+    transform: translateY(0);
+  }
+
+  /* Fade-in animation */
+  .animate-fade-in {
+    animation: fadeIn 300ms ease-out forwards;
+  }
+
+  /* Scroll-reveal: paired with <ScrollReveal> component */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 500ms ease-out,
+      transform 500ms ease-out;
+  }
+  [data-reveal][data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Skeleton loading state */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-muted-border) 0%,
+      var(--color-surface-light) 50%,
+      var(--color-muted-border) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   HERO HEIGHT — single source of truth.
+   The homepage hero and every destination hero use `.hero-h`, so they
+   always have exactly the same height. The site header is sticky and
+   65px tall (h-16 + 1px border), so subtracting it makes header + hero
+   fill precisely one screen. `svh` keeps it stable while mobile browser
+   toolbars show/hide; `vh` is the fallback for older browsers.
+   Set --header-h to 0px to make the hero a literal 100svh.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --header-h: 65px;
+  --hero-h: calc(100vh - var(--header-h));
+}
+@supports (height: 100svh) {
+  :root {
+    --hero-h: calc(100svh - var(--header-h));
+  }
+}
+.hero-h {
+  min-height: var(--hero-h);
+}
