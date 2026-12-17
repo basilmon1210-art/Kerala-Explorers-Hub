@@ -14,17 +14,19 @@
   "images": {
     "binding": "IMAGES"
   },
-  "vars": {
-    "FIREBASE_PROJECT_ID": "kerala-explorers-hub",
-    "GOOGLE_OAUTH_CLIENT_ID": "848009076868-l21f5mklnn79apqquva5bvhr7fkm15k2.apps.googleusercontent.com",
-    "NEXT_PUBLIC_FIREBASE_API_KEY": "AIzaSyAS66bu3hYXDKlFxarM2SCOltslX5SWo6M",
-    "NEXT_PUBLIC_FIREBASE_APP_ID": "1:848009076868:web:ae5275891724df825762d1",
-    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN": "kerala-explorers-hub.firebaseapp.com",
-    "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "kerala-explorers-hub",
-    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET": "kerala-explorers-hub.firebasestorage.app",
-    "SITE_URL": "https://kerala-explorers-hub.kehub.workers.dev",
-    "SUPER_ADMIN_EMAIL": "basilmon1210@proton.me",
-    "KEH_CHAT_ENABLED": "false"
+  [vars]
+    FIREBASE_PROJECT_ID = "kerala-explorers-hub"
+    GOOGLE_OAUTH_CLIENT_ID = "848009076868-l21f5mklnn79apqquva5bvhr7fkm15k2.apps.googleusercontent.com"
+    KEH_CHAT_ENABLED = "false"
+    NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaSyAS66bu3hYXDKlFxarM2SCOltslX5SWo6M"
+    NEXT_PUBLIC_FIREBASE_APP_ID = "1:848009076868:web:ae5275891724df825762d1"
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "kerala-explorers-hub.firebaseapp.com"
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID = "kerala-explorers-hub"
+    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = "kerala-explorers-hub.firebasestorage.app"
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Id3sJPNrWt2r7WFpIWrkwQ_nFJxjDXg"
+    NEXT_PUBLIC_SUPABASE_URL = "https://nqtvaodgdcuviqrynaqx.supabase.co"
+    SITE_URL = "https://kerala-explorers-hub.kehub.workers.dev"
+    SUPER_ADMIN_EMAIL = "basilmon1210@proton.me"
   },
   "observability": {
     "logs": {
