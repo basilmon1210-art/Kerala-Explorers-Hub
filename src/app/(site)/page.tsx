@@ -15,7 +15,8 @@ import { fetchHomeEvents } from "@/services/eventService";
 import FeaturedStories from "@/components/common/FeaturedStories";
 import EventsCarousel from "@/components/common/EventsCarousel";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function HomePage() {
   // All independent: one parallel round-trip. Stories and events never throw (they resolve to [] on failure).
