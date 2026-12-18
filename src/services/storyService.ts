@@ -1,5 +1,8 @@
+import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 import { publicDb, adminDb, type Doc } from "@/lib/firebase/firestore";
-import { hasServiceAccount, isFirebaseConfigured } from "@/lib/firebase/config";
+import { isFirebaseConfigured } from "@/lib/firebase/config";
+import { hasServiceAccount } from "@/lib/firebase/runtime";
 import { taxonomyMaps } from "@/services/taxonomyService";
 import { badgesForUsers, type PublicBadge } from "@/lib/badges/lookup";
 import type { Article, ArticleStatus } from "@/types/entities";
@@ -7,7 +10,7 @@ import type { Article, ArticleStatus } from "@/types/entities";
 /**
  * storyService — article/story queries for the Stories module (Firestore).
  * Public reads see only PUBLISHED articles (also enforced by Security Rules)
- * and are cached/tagged; `comment_count` / `like_count` are maintained on the
+ * and use the public read cache; `comment_count` / `like_count` are maintained on the
  * article document by Cloud Functions, so no per-story count queries run.
  */
 
@@ -105,12 +108,26 @@ export async function fetchStories(filters: ArticleFilters = {}): Promise<Articl
     if (filters.categorySlug) results = results.filter((s) => s.category?.slug === filters.categorySlug);
     return results;
   } catch (err) {
+    unstable_rethrow(err);
     console.warn("fetchStories exception:", err);
     return [];
   }
 }
 
-export async function fetchStoryBySlug(slug: string): Promise<ArticleWithRelations | null> {
+/** Share the published list with /stories, without loading authors and badges for XML. */
+export async function fetchStorySitemapEntries() {
+  if (!isFirebaseConfigured) return [];
+  try {
+    return (await publishedList()).sort(byDateDesc).slice(0, 100);
+  } catch (err) {
+    unstable_rethrow(err);
+    console.warn("fetchStorySitemapEntries:", err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+// Metadata and the page render share the same lookup, including badge reads.
+export const fetchStoryBySlug = cache(async (slug: string): Promise<ArticleWithRelations | null> => {
   if (!isFirebaseConfigured) return null;
   try {
     const [row] = await publicDb.list<Partial<Article>>("articles", {
@@ -118,10 +135,11 @@ export async function fetchStoryBySlug(slug: string): Promise<ArticleWithRelatio
       limit: 1,
     });
     return row ? (await attach([row], publicDb))[0] : null;
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return null;
   }
-}
+});
 
 /**
  * The signed-in author's own stories (drafts included). Reads with service
@@ -136,6 +154,7 @@ export async function fetchStoriesByAuthor(authorId: string, status?: ArticleSta
     rows.sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
     return await attach(rows, adminDb);
   } catch (err) {
+    unstable_rethrow(err);
     console.warn("fetchStoriesByAuthor warning:", err);
     return [];
   }
@@ -154,7 +173,8 @@ export async function fetchRelatedStories(
     else if (categoryId) extra.push(["category_id", "==", categoryId]);
     const rows = (await publishedList(extra)).filter((r) => r.id !== storyId).sort(byDateDesc).slice(0, limit);
     return await attach(rows, publicDb);
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return [];
   }
 }
@@ -164,7 +184,8 @@ export async function recordStoryView(storyId: string): Promise<void> {
   if (!isFirebaseConfigured || !hasServiceAccount()) return;
   try {
     await adminDb.increment("articles", storyId, "views");
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     /* never block a page on analytics */
   }
 }

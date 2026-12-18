@@ -1,5 +1,7 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, SESSION_MAX_AGE_S, hasServiceAccount, isFirebaseConfigured } from "@/lib/firebase/config";
+import { SESSION_COOKIE, SESSION_MAX_AGE_S, isFirebaseConfigured } from "@/lib/firebase/config";
+import { hasServiceAccount } from "@/lib/firebase/runtime";
 import { createSessionCookie, verifySessionCookie } from "@/lib/firebase/session";
 import { adminDb } from "@/lib/firebase/firestore";
 import { ensureUserDocs } from "@/lib/auth/users";
@@ -38,6 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     cookie = await createSessionCookie(body.idToken);
   } catch (err) {
+    unstable_rethrow(err);
     console.error("[AUTH] createSessionCookie failed:", err);
     return NextResponse.json({ error: "Sign-in failed. Please try again." }, { status: 401 });
   }

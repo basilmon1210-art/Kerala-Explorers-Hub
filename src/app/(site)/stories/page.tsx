@@ -9,7 +9,7 @@ import { fetchDistricts, fetchCategories } from "@/services/taxonomyService";
 import EmptyState from "@/components/common/EmptyState";
 import type { District, Category } from "@/types/entities";
 
-export const revalidate = 600;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Community Stories",

@@ -1,7 +1,8 @@
+import { unstable_rethrow } from "next/navigation";
 import {limited} from "@/lib/limit";
 import { NextResponse, type NextRequest } from "next/server";
 import { adminDb, FirestoreError } from "@/lib/firebase/firestore";
-import { hasServiceAccount } from "@/lib/firebase/config";
+import { hasServiceAccount } from "@/lib/firebase/runtime";
 
 /** POST /api/views { id } — fire-and-forget destination view counter. */
 export async function POST(req: NextRequest) {
@@ -14,6 +15,7 @@ export async function POST(req: NextRequest) {
   try {
     await adminDb.increment("destinations", id, "view_count");
   } catch (err) {
+    unstable_rethrow(err);
     // Unknown id (precondition failed) or transient error: never surface to visitors.
     if (!(err instanceof FirestoreError)) console.warn("view counter:", err);
   }

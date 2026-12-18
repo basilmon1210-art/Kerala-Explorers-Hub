@@ -17,13 +17,6 @@ export const isFirebaseConfigured = Boolean(
   firebasePublicConfig.apiKey && firebasePublicConfig.projectId,
 );
 
-/** Server-only: service account is available (required for admin/auth writes). */
-export function hasServiceAccount(): boolean {
-  return Boolean(
-    process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY,
-  );
-}
-
 export const SESSION_COOKIE = "__keh_session";
 /** Session cookie lifetime: 5 days. */
 export const SESSION_MAX_AGE_S = 60 * 60 * 24 * 5;

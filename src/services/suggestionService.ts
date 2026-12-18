@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { adminDb } from "@/lib/firebase/firestore";
 import { mapById, personBriefs } from "@/lib/db/joins";
 import type {
@@ -64,6 +65,7 @@ export async function fetchSuggestions(filters: SuggestionFilters = {}): Promise
     const page = rows.slice(from, filters.limit ? from + filters.limit : undefined);
     return await attach(page);
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Error fetching suggestions:", err);
     return [];
   }
@@ -73,7 +75,8 @@ export async function fetchSuggestionById(id: string): Promise<SuggestionWithRel
   try {
     const row = await adminDb.get<Suggestion>("suggestions", id);
     return row ? (await attach([row]))[0] : null;
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return null;
   }
 }
@@ -88,7 +91,8 @@ export async function fetchSuggestionsByUser(
 export async function countSuggestions(filters: SuggestionFilters = {}): Promise<number> {
   try {
     return await adminDb.count("suggestions", { where: whereFor(filters) });
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return 0;
   }
 }

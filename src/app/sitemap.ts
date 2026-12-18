@@ -1,7 +1,10 @@
+import { unstable_rethrow } from "next/navigation";
 import type { MetadataRoute } from "next";
 import { fetchDistricts, fetchCategories } from "@/services/taxonomyService";
-import { fetchDestinations } from "@/services/destinationService";
-import { fetchStories } from "@/services/storyService";
+import { fetchPublishedCards } from "@/services/destinationService";
+import { fetchStorySitemapEntries } from "@/services/storyService";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://keralaexplores.com";
@@ -49,8 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [districts, categories, destinations, stories] = await Promise.all([
       fetchDistricts(),
       fetchCategories(),
-      fetchDestinations(),
-      fetchStories({ limit: 100 }),
+      fetchPublishedCards(),
+      fetchStorySitemapEntries(),
     ]);
 
     const districtRoutes: MetadataRoute.Sitemap = districts.map((d) => ({
@@ -88,7 +91,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...destinationRoutes,
       ...storyRoutes,
     ];
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return staticRoutes;
   }
 }

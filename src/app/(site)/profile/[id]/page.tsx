@@ -8,7 +8,7 @@ import OwnAvatarUpload from "@/components/common/OwnAvatarUpload";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Contributor profile", robots: { index: false } };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 /** Public contributor profile: display name, badges and approved-contribution counts only. */
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {

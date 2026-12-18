@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { SESSION_COOKIE, hasServiceAccount, isFirebaseConfigured } from "@/lib/firebase/config";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { SESSION_COOKIE, isFirebaseConfigured } from "@/lib/firebase/config";
+import { hasServiceAccount } from "@/lib/firebase/runtime";
 import { verifySessionCookie, type SessionUser } from "@/lib/firebase/session";
 import { applySuperAdminOverride } from "@/lib/auth/roles";
 import { loadProfile } from "@/lib/auth/users";
@@ -36,6 +37,7 @@ export const getSessionProfile = cache(
       const email = user.emailVerified ? user.email : undefined;
       return { userId: user.uid, profile: applySuperAdminOverride(profile, email) };
     } catch (err) {
+      unstable_rethrow(err);
       console.error("[AUTH] profile load failed:", err);
       return null;
     }

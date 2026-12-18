@@ -14,7 +14,7 @@ import {
   fetchDistricts,
 } from "@/services/taxonomyService";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

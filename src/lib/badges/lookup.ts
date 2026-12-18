@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { adminDb, publicDb } from "@/lib/firebase/firestore";
 
 export interface PublicBadge {
@@ -36,6 +37,7 @@ export async function badgesForUsers(uids: Array<string | null | undefined>, _db
     const order = new Map(defs.map((d) => [d.id, d.display_order ?? 99]));
     for (const list of out.values()) list.sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
   } catch (err) {
+    unstable_rethrow(err);
     console.warn("badgesForUsers:", err instanceof Error ? err.message : err);
   }
   return out;

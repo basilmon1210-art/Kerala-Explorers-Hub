@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { adminDb } from "@/lib/firebase/firestore";
 import type { Notification, NotificationType } from "@/types/entities";
 
@@ -28,6 +29,7 @@ export async function createNotification(params: {
     const id = await adminDb.create("notifications", row);
     return { id, ...row } as Notification;
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Error creating notification:", err);
     return null;
   }
@@ -44,6 +46,7 @@ export async function fetchUserNotifications(userId: string, unreadOnly = false,
     });
     return rows.sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit);
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Error fetching notifications:", err);
     return [];
   }
@@ -56,7 +59,8 @@ export async function markNotificationAsRead(notificationId: string, userId: str
     if (!n || n.user_id !== userId) return false;
     await adminDb.update("notifications", notificationId, { read: true });
     return true;
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return false;
   }
 }
@@ -68,7 +72,8 @@ export async function markAllNotificationsAsRead(userId: string): Promise<boolea
     });
     for(let i=0;i<unread.length;i+=400)await adminDb.batch(unread.slice(i,i+400).map(n=>({op:"update",col:"notifications",id:n.id,data:{read:true}})));
     return true;
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return false;
   }
 }
@@ -76,7 +81,8 @@ export async function markAllNotificationsAsRead(userId: string): Promise<boolea
 export async function countUnreadNotifications(userId: string): Promise<number> {
   try {
     return await adminDb.count("notifications", { where: [["user_id", "==", userId], ["read", "==", false]] });
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return 0;
   }
 }

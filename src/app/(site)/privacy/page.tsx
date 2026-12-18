@@ -96,7 +96,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul>
               <li>Your personal profile information is deleted</li>
-              <li>Your user-submitted content (stories, comments) may be retained for the purposes of maintaining the platform's content history</li>
+              <li>Your user-submitted content (stories, comments) may be retained for the purposes of maintaining the platform&apos;s content history</li>
               <li>Administrative and legal records may be retained as required by law</li>
             </ul>
           </section>
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-12">
-            <h2>7. Children's Privacy</h2>
+            <h2>7. Children&apos;s Privacy</h2>
             <p>
               Kerala Explorer Hub is not intended for children under 13. We do not knowingly collect personal information from children under 13. If we become aware that we have collected such information, we will delete it promptly.
             </p>
@@ -130,7 +130,7 @@ export default function PrivacyPolicyPage() {
           <section className="mb-12">
             <h2>8. Changes to This Policy</h2>
             <p>
-              We may update this privacy policy from time to time. We will notify users of significant changes by posting the new policy on our platform and updating the "Last Updated" date.
+              We may update this privacy policy from time to time. We will notify users of significant changes by posting the new policy on our platform and updating the &quot;Last Updated&quot; date.
             </p>
           </section>
 

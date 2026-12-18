@@ -93,7 +93,7 @@ export default function TermsPage() {
           <section className="mb-12">
             <h2>7. Limitation of Liability</h2>
             <p>
-              Kerala Explorer Hub is provided "as is" without warranties of any kind. We are not liable for:
+              Kerala Explorer Hub is provided &quot;as is&quot; without warranties of any kind. We are not liable for:
             </p>
             <ul>
               <li>Any errors or inaccuracies in destination information</li>

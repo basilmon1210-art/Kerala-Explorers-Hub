@@ -1,5 +1,7 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, hasServiceAccount, isFirebaseConfigured } from "@/lib/firebase/config";
+import { SESSION_COOKIE, isFirebaseConfigured } from "@/lib/firebase/config";
+import { hasServiceAccount } from "@/lib/firebase/runtime";
 import { verifySessionCookie } from "@/lib/firebase/session";
 import { adminDb } from "@/lib/firebase/firestore";
 import { getEffectiveRole } from "@/lib/auth/roles";
@@ -28,7 +30,8 @@ export async function middleware(request: NextRequest) {
   let role: Record<string, unknown> | null = null;
   try {
     role = await adminDb.get<Record<string, unknown>>("roles", user.uid);
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return home(); // fail closed
   }
   const profile = role

@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import { publicDb } from "@/lib/firebase/firestore";
 import { dateLabel, eventPhase, eventWindow, compareForDisplay, isShowable, timeLabel } from "@/lib/events";
@@ -10,7 +11,7 @@ const FIELDS = [
   "start_time", "end_time", "featured", "display_order", "status",
 ];
 
-/** Published, not-yet-finished events for the homepage, in display order. Never throws: the homepage must render without them. */
+/** Published, not-yet-finished events for the homepage, in display order. Ordinary failures leave the carousel empty. */
 export async function fetchHomeEvents(limit = 8): Promise<EventCardData[]> {
   if (!isFirebaseConfigured) return [];
   try {
@@ -42,7 +43,7 @@ export async function fetchHomeEvents(limit = 8): Promise<EventCardData[]> {
         };
       });
   } catch (err) {
-    if ((err as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") throw err; // let Next mark the route dynamic
+    unstable_rethrow(err);
     console.warn("fetchHomeEvents:", err instanceof Error ? err.message : err);
     return [];
   }

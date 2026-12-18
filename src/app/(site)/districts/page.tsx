@@ -5,7 +5,7 @@ import { tileImage } from "@/lib/images";
 import { fetchDistricts } from "@/services/taxonomyService";
 import { fetchDestinationCountsByDistrict } from "@/services/destinationService";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Kerala Districts",

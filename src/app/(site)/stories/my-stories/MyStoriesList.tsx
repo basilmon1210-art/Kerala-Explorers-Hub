@@ -25,7 +25,7 @@ export default function MyStoriesList({ drafts, pending, published }: MyStoriesL
     return (
       <div className="rounded-2xl border border-dashed border-ink/15 bg-white/60 p-12 text-center">
         <p className="text-sm text-ink-soft">
-          You haven't written any stories yet.
+          You haven&apos;t written any stories yet.
         </p>
         <Link
           href="/stories/write"

@@ -7,7 +7,7 @@ import { mediaImage, tileImage } from "@/lib/images";
 import { fetchCategories } from "@/services/taxonomyService";
 import { fetchDestinationCountsByCategory } from "@/services/destinationService";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Discover Kerala",

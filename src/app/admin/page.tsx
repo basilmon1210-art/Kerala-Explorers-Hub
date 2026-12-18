@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { adminDb } from "@/lib/firebase/firestore";
@@ -5,13 +6,20 @@ import { GlassCard, PageTitle, StatCard } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
+function fallback<T>(value: T) {
+  return (err: unknown) => {
+    unstable_rethrow(err);
+    return value;
+  };
+}
+
 export default async function AdminDashboardPage() {
   await requireRole("admin");
 
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const c = (col: string, where?: Array<[string, "==" | ">=", unknown]>) =>
-    adminDb.count(col, { where }).catch(() => 0);
+    adminDb.count(col, { where }).catch(fallback(0));
 
   const [
     totalUsers, newUsersToday, totalDestinations, publishedDestinations, pendingArticles,
@@ -26,7 +34,7 @@ export default async function AdminDashboardPage() {
     c("comments", [["status", "==", "pending"]]),
     c("comments"),
     c("admin_requests", [["status", "==", "pending"]]),
-    adminDb.list<{ name: string; view_count?: number }>("destinations", { select: ["name", "view_count"] }).catch(() => []),
+    adminDb.list<{ name: string; view_count?: number }>("destinations", { select: ["name", "view_count"] }).catch(fallback([])),
   ]);
 
   const totalViews = viewRows.reduce((n, d) => n + (d.view_count ?? 0), 0);
@@ -39,10 +47,10 @@ export default async function AdminDashboardPage() {
         const prof = await adminDb.get<{ full_name?: string }>("userProfiles", u.id);
         return { full_name: prof?.full_name ?? null, email: u.email ?? null, created_at: u.created_at };
       })
-      .catch(() => null),
+      .catch(fallback(null)),
     adminDb
       .list<{ action: string; table_name: string; created_at: string }>("audit_logs", { orderBy: [["created_at", "desc"]], limit: 8 })
-      .catch(() => []),
+      .catch(fallback([])),
   ]);
 
   return (

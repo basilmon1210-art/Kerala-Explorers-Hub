@@ -3,6 +3,7 @@ import CopyLinkButton from "@/components/common/CopyLinkButton";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { after } from "next/server";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/common/PageHero";
 import { mediaImage } from "@/lib/images";
@@ -11,6 +12,8 @@ import { fetchDestinationComments } from "@/services/commentServer";
 import EmptyState from "@/components/common/EmptyState";
 import StoryContent from "@/app/(site)/stories/[slug]/StoryContent";
 import StoryComments from "@/app/(site)/stories/[slug]/StoryComments";
+
+export const dynamic = "force-dynamic";
 
 interface StoryPageProps {
   params: Promise<{ slug: string }>;
@@ -48,8 +51,8 @@ export default async function StoryPage({ params }: StoryPageProps) {
     notFound();
   }
 
-  // Record view count (non-blocking)
-  recordStoryView(story.id).catch(console.error);
+  // Keep the analytics write outside rendering and within the Worker request lifetime.
+  after(() => recordStoryView(story.id));
 
   // Fetch related stories
   const relatedStories = await fetchRelatedStories(

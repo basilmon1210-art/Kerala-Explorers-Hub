@@ -113,7 +113,7 @@ export default function CookiePolicyPage() {
           <section>
             <h2>7. Updates to This Policy</h2>
             <p>
-              We may update this cookie policy from time to time. We will notify users of significant changes by posting the new policy on our platform and updating the "Last Updated" date.
+              We may update this cookie policy from time to time. We will notify users of significant changes by posting the new policy on our platform and updating the &quot;Last Updated&quot; date.
             </p>
             <p className="text-sm text-muted">
               Last Updated: October 3, 2026

@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { publicDb } from "@/lib/firebase/firestore";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
@@ -5,8 +6,8 @@ import type { Category, District, Subcategory } from "@/types/entities";
 
 /**
  * taxonomyService — districts, categories, subcategories (Firestore).
- * Public, cached reads (Next Data Cache, tagged `fs:<collection>`); admin
- * edits call revalidateTag so changes appear immediately. These are small
+ * Public reads use the Firestore wrapper’s memory and optional KV cache.
+ * Writes invalidate entries by collection. These are small
  * collections, so each is fetched whole and filtered/sorted in memory — that
  * needs no composite indexes and one cached request serves every page.
  */
@@ -20,6 +21,7 @@ const allDistricts = cache(async (): Promise<District[]> => {
     const rows = await publicDb.list<District>("districts");
     return rows.sort((a, b) => a.name.localeCompare(b.name));
   } catch (err) {
+    unstable_rethrow(err);
     warn("fetchDistricts", err);
     return [];
   }
@@ -32,6 +34,7 @@ const allCategories = cache(async (): Promise<Category[]> => {
     const rows = await publicDb.list<Category>("categories", { where: [["is_active", "==", true]] });
     return rows.sort((a, b) => a.display_order - b.display_order || a.name.localeCompare(b.name));
   } catch (err) {
+    unstable_rethrow(err);
     warn("fetchCategories", err);
     return [];
   }
@@ -43,6 +46,7 @@ const allSubcategories = cache(async (): Promise<Subcategory[]> => {
     const rows = await publicDb.list<Subcategory>("subcategories");
     return rows.sort((a, b) => a.display_order - b.display_order || a.name.localeCompare(b.name));
   } catch (err) {
+    unstable_rethrow(err);
     warn("fetchSubcategories", err);
     return [];
   }

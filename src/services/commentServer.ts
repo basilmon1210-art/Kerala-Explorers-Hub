@@ -1,5 +1,7 @@
+import { unstable_rethrow } from "next/navigation";
 import { adminDb,invalidateCollections,type Doc } from "@/lib/firebase/firestore";
-import { hasServiceAccount, isFirebaseConfigured } from "@/lib/firebase/config";
+import { isFirebaseConfigured } from "@/lib/firebase/config";
+import { hasServiceAccount } from "@/lib/firebase/runtime";
 import { contributorError } from "@/lib/auth/guards";
 import { badgesForUsers } from "@/lib/badges/lookup";
 import { isWithinEditWindow } from "@/lib/comments/window";
@@ -78,6 +80,7 @@ export async function fetchDestinationComments({
     ]);
     const last=rows.at(-1);return {comments:await attachMeta(rows,currentUserId),totalCount,nextCursor:last?JSON.stringify([...(sort==="top"?[last.likes]:[]),last.created_at,last.id]):undefined};
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Error fetching comments:", err);
     return { comments: [], totalCount: 0, error: "Failed to load comments." };
   }
@@ -90,6 +93,7 @@ export async function fetchCommentReplies({ parentCommentId, currentUserId }: { 
     rows.sort((a, b) => (a.created_at as string).localeCompare(b.created_at as string));
     return await attachMeta(rows, currentUserId);
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Error fetching comment replies:", err);
     return [];
   }
@@ -101,7 +105,10 @@ export async function refreshCommentCount(id?:string|null){
     const count=await adminDb.count("comments",{where:[["article_id","==",id],["status","==","active"]]});
     await adminDb.update("articles",id,{comment_count:count});
     await invalidateCollections(["articles"]);
-  }catch{ console.warn("Story count refresh failed"); }
+  } catch (err) {
+    unstable_rethrow(err);
+    console.warn("Story count refresh failed");
+  }
 }
 
 export async function postComment(
@@ -145,6 +152,7 @@ export async function postComment(
     const [comment] = await attachMeta([{ id, ...row }], userId);
     return { comment, error: null };
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Failed to post comment:", err);
     return { comment: null, error: "Failed to post comment." };
   }
@@ -181,6 +189,7 @@ export async function updateCommentText(userId: string, { commentId, newText }: 
     await adminDb.update("comments", commentId, { comment: text, edited_at: now, updated_at: now });
     return { success: true, error: null };
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Failed to update comment:", err);
     return { success: false, error: "Failed to update comment." };
   }
@@ -211,6 +220,7 @@ export async function deleteCommentItem(userId: string, commentId: string) {
     await deleteCommentCascade(commentId);
     return { success: true, error: null };
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Failed to delete comment:", err);
     return { success: false, error: "Failed to delete comment." };
   }
@@ -230,6 +240,7 @@ export async function toggleCommentLike(userId: string, commentId: string) {
     await adminDb.update("comments", commentId, { likes: newCount });
     return { userHasLiked: !existing, newCount, error: null };
   } catch (err) {
+    unstable_rethrow(err);
     console.error("Failed to toggle like:", err);
     return { userHasLiked: false, newCount: 0, error: "Failed to update like." };
   }
@@ -250,6 +261,7 @@ export async function reportCommentItem(userId: string, { commentId, reason, det
     }, `${commentId}_${userId}`);
     return { success: true, error: null };
   } catch (err) {
+    unstable_rethrow(err);
     if ((err as { status?: number }).status === 409) return { success: false, error: "You have already reported this comment." };
     console.error("Failed to report comment:", err);
     return { success: false, error: "Failed to report comment." };

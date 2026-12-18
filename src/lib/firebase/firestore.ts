@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation.js";
+import { firebaseEnv } from "./runtime.ts";
 import {
   buildStructuredQuery,
   decodeDocument,
@@ -102,14 +104,8 @@ const localStamp = new Map<string, number>(); // collection -> last invalidation
 const kvStamp = new Map<string, { v: number; checked: number }>();
 let blockedUntil = 0;
 
-async function kv(): Promise<KV | null> {
-  try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const env = getCloudflareContext().env as unknown as Record<string, unknown>;
-    return (env.KEH_CACHE as KV | undefined) ?? null;
-  } catch {
-    return null; // not running inside a Worker request (build, tests, plain Node)
-  }
+function kv(): KV | null {
+  return (firebaseEnv().KEH_CACHE as KV | undefined) ?? null;
 }
 
 async function digest(input: string): Promise<string> {
@@ -125,7 +121,8 @@ async function stampFor(col: string, store: KV | null): Promise<number> {
   let v = known?.v ?? 0;
   try {
     v = Number(await store.get(`inv:${col}`, "json")) || 0;
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     /* KV hiccup: keep the last known stamp */
   }
   kvStamp.set(col, { v, checked: Date.now() });
@@ -138,7 +135,7 @@ export async function invalidateCollections(cols: string[], shared = true): Prom
   for (const c of cols) localStamp.set(c, now);
   for (const [k, e] of mem) if (cols.includes(e.col)) mem.delete(k);
   if (!shared) return;
-  const store = await kv();
+  const store = kv();
   if (!store) return;
   await Promise.all(
     cols.map((c) => store.put(`inv:${c}`, String(now)).catch((err) => console.warn("cache stamp:", err?.message ?? err))),
@@ -153,8 +150,8 @@ function remember(key: string, entry: Entry) {
 /** `shared:false` keeps tiny single-document reads in memory only, so they never spend Workers KV's 1 000 writes/day. */
 async function cachedRead<T>(col: string, keyParts: unknown, fetcher: () => Promise<T>, shared = true): Promise<T> {
   const started = Date.now();
-  const key = await digest(`projected3:${col}|${JSON.stringify(keyParts)}`);
-  const store = await kv();
+  const key = await digest(`projected3:${projectId()}:${col}|${JSON.stringify(keyParts)}`);
+  const store = kv();
   const useKv = shared && store !== null;
   const ttl = TTL_MS[col] ?? DEFAULT_TTL_MS;
   const fresh = async (e: Entry | undefined) =>
@@ -179,7 +176,8 @@ async function cachedRead<T>(col: string, keyParts: unknown, fetcher: () => Prom
           }
           if (!stale || hit.at > stale.at) stale = hit;
         }
-      } catch {
+      } catch (err) {
+        unstable_rethrow(err);
         /* KV unavailable: fall through to Firestore */
       }
     }
@@ -197,6 +195,7 @@ async function cachedRead<T>(col: string, keyParts: unknown, fetcher: () => Prom
       }
       return data;
     } catch (err) {
+      unstable_rethrow(err);
       if (err instanceof FirestoreError && err.status === 429) blockedUntil = Date.now() + BACKOFF_MS;
       if (stale && col in TTL_MS && stale.at >= await stampFor(col, store) && Date.now() - stale.at < STALE_MAX_MS) {
         console.warn(`serving stale ${col} read:`, err instanceof Error ? err.message : err);

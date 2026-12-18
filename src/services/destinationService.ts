@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { publicDb, type Doc } from "@/lib/firebase/firestore";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
@@ -33,6 +34,7 @@ export const fetchPublishedCards = cache(async (): Promise<Card[]> => {
       select: CARD_FIELDS,
     }) as Card[];
   } catch (err) {
+    unstable_rethrow(err);
     console.warn("fetchPublishedCards:", err instanceof Error ? err.message : err);
     return [];
   }
@@ -104,6 +106,7 @@ export async function fetchDestinationBySlug(slug: string): Promise<DestinationW
     if (!row) return null;
     return (await withRelations([row]))[0];
   } catch (err) {
+    unstable_rethrow(err);
     console.warn("fetchDestinationBySlug:", err instanceof Error ? err.message : err);
     return null;
   }
@@ -125,7 +128,8 @@ export async function fetchDestinationLocation(
     });
     if (!row) return null;
     return { id: row.id, name: row.name ?? "", latitude: row.latitude ?? null, longitude: row.longitude ?? null, content_type: row.content_type === "food" ? "food" : "destination" };
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return null;
   }
 }
@@ -168,7 +172,8 @@ export async function fetchDestinationGallery(destinationId: string): Promise<De
       ],
     });
     return rows.sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return [];
   }
 }

@@ -98,7 +98,7 @@ export default async function ModeratorPage() {
                       <span className="font-bold uppercase tracking-wider text-spice">{rep.reason}</span>
                       <span className="text-white/40">{new Date(rep.created_at).toLocaleDateString()}</span>
                     </div>
-                    <p className="line-clamp-2 text-white/90">"{c?.comment ?? "Comment removed"}"</p>
+                    <p className="line-clamp-2 text-white/90">&quot;{c?.comment ?? "Comment removed"}&quot;</p>
                     {rep.details && <p className="italic text-white/60">Note: {rep.details}</p>}
                     <div className="mt-1 flex items-center justify-end gap-1.5">
                       <form action={dismissReportAction}>

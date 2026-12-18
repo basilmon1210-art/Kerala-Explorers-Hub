@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import {accountCurrent} from "./claims";
 import { decodeJwt } from "jose/jwt/decode";
 import { importX509 } from "jose/key/import";
@@ -94,6 +95,7 @@ export async function verifySessionCookie(cookie: string | undefined | null): Pr
       picture: payload.picture as string | undefined,
     };
   } catch (err) {
+    unstable_rethrow(err);
     // Expired/forged cookies are routine; log only the reason (never the token).
     console.warn("[AUTH] session cookie rejected:", err instanceof Error ? err.message : err);
     return null;

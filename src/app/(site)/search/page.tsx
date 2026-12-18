@@ -6,6 +6,8 @@ import EmptyState from "@/components/common/EmptyState";
 import { tileImage } from "@/lib/images";
 import { searchDestinations } from "@/services/destinationService";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Search Destinations — Kerala Explorer Hub",
   description: "Search popular tourist destinations across Kerala by name, district, or category.",
