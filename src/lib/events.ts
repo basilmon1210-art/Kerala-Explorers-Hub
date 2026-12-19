@@ -17,7 +17,7 @@ const hms = (t: string | null | undefined, fallback: string) => (t ? (t.length =
 /** Start/end instants. No start time = from 00:00; no end time = until 23:59:59 of the end date (end date defaults to the start date). */
 export function eventWindow(e: Window): { start: Date; end: Date } {
   const start = new Date(`${e.start_date}T${hms(e.start_time, "00:00:00")}${IST}`);
-  const end = new Date(`${e.end_date || e.start_date}T${hms(e.end_time, "23:59:59")}${IST}`);
+  const end = new Date(`${e.end_date || e.start_date}T${hms(e.end_time, "23:59:59.999")}${IST}`);
   return { start, end };
 }
 

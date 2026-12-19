@@ -309,6 +309,16 @@ const touched = async (...cols: string[]) => {
 };
 
 const writeApi = {
+  /** Carry read versions into a batch so the daily job cannot overwrite a simultaneous admin edit. */
+  async listVersioned<T>(col:string,opts:QueryOptions) {
+    const res = await ok(await call(true,"POST",":runQuery",{structuredQuery:buildStructuredQuery(col,opts,projectId())}));
+    const rows: Array<{document?:{name:string;fields?: Record<string,FsValue>;updateTime:string}}> = await res.json();
+    return rows.flatMap(({document})=>{
+      if(!document) return [];
+      if(!document.updateTime) throw Error("Missing document version");
+      return [{row:decodeDocument<T>(document),version:document.updateTime}];
+    });
+  },
   async versioned(col:string,id:string) {
     docName(col,id);
     const res=await call(true,"GET",`/${col}/${encodeURIComponent(id)}`);

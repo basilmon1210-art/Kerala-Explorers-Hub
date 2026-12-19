@@ -7,7 +7,7 @@ import type { EventCardData } from "@/components/common/EventsCarousel";
 import type { EventRow } from "@/types/entities";
 
 const FIELDS = [
-  "title", "slug", "description", "category", "district_id", "location", "cover_image", "external_url", "start_date", "end_date",
+  "title", "slug", "description", "category", "district_id", "location", "cover_image", "image_attribution", "image_license", "image_source", "external_url", "start_date", "end_date",
   "start_time", "end_time", "featured", "display_order", "status",
 ];
 
@@ -33,6 +33,7 @@ export async function fetchHomeEvents(limit = 8): Promise<EventCardData[]> {
           district: e.district_id ? (tax.districts.get(e.district_id)?.name ?? null) : null,
           location: e.location ?? null,
           cover: e.cover_image ?? null,
+          credit: e.image_attribution && e.image_license && e.image_source ? {name:e.image_attribution,license:e.image_license,source:e.image_source} : null,
           dateLabel: dateLabel(e),
           timeLabel: timeLabel(e),
           description: e.description ?? null,

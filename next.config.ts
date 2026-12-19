@@ -22,6 +22,7 @@ const csp = [
 ].join("; ");
 
 const securityHeaders = [
+  { key: "X-KEH-Release", value: process.env.WORKERS_CI_COMMIT_SHA?.match(/^[a-f0-9]{40}$/)?.[0] || "events-20261219" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

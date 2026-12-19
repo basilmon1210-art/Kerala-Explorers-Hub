@@ -12,6 +12,7 @@ export interface EventCardData {
   district: string | null;
   location: string | null;
   cover: string | null;
+  credit?: {name:string;license:string;source:string} | null;
   dateLabel: string;
   timeLabel: string;
   description: string | null;
@@ -43,7 +44,19 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
   const [now, setNow] = useState<number | null>(null);
   const hold = useRef({ hover: false, focus: false, inView: true, tabVisible: true, until: 0 });
 
-  useEffect(() => setNow(Date.now()), []);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
+  useEffect(() => {
+    if (now === null) return;
+    const next = Math.min(...events.flatMap(e => [Date.parse(e.startsAt), Date.parse(e.endsAt)+1]).filter(t=>t>now));
+    if (!Number.isFinite(next)) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(2147483647, Math.max(1, next-Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [now, events]);
   const items = useMemo(
     () => (now === null ? events : events.map((e) => ({ ...e, phase: phaseAt(e, now) })).filter((e) => e.phase !== "completed")),
     [events, now],
@@ -229,9 +242,15 @@ function EventCard({ e, index }: { e: EventCardData; index: number }) {
       </div>
     </>
   );
-  return e.url ? (
+  const card = e.url ? (
     <a href={e.url} target="_blank" rel="noopener noreferrer" className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-kerala-green" aria-label={`${e.title} — more information (opens in a new tab)`}>{body}</a>
   ) : (
     <div>{body}</div>
   );
+  return e.credit ? <div>{card}
+    <p className="mt-1 text-xs text-white/70">
+      <a href={e.credit.source} rel="noopener noreferrer" target="_blank">Photo by {e.credit.name}</a>
+      {" · "}<a href={e.credit.license} rel="noopener noreferrer" target="_blank">{e.credit.license.includes("/zero/")?"CC0":"CC BY 4.0"}</a> · resized
+    </p>
+  </div> : card;
 }

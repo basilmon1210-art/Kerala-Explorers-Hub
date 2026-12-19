@@ -30,6 +30,8 @@ The Firebase Storage deny-all file is for unused storage only. Do not deploy it 
 
 ## Cloudflare Workers
 
+See [Daily Kerala events](EVENTS.md) for the main Worker's daily trigger, optional private R2 binding, source permissions and release checks.
+
 1. Keep wrangler.jsonc's existing Worker name, origin, nodejs_compat, static assets and image bindings. Check its public values before deploy. Add the public Supabase URL/key and GitHub settings to vars. Set the same NEXT_PUBLIC values in Workers Builds or the shell before building. Wrangler runtime vars alone do not populate a client bundle. Set KEH_CHAT_ENABLED to the string false until cutover. Never set emulator variables in production.
 2. Optionally create a KV namespace in Workers KV and add a top-level `"kv_namespaces": [{"binding":"KEH_CACHE","id":"YOUR_NAMESPACE_ID"}]` to wrangler.jsonc. Use separate namespaces per environment. Without KV, caching is per Worker isolate. Do not add a cache-everything rule for private pages, cookies or API responses.
 3. Run `npx wrangler login` and `npx wrangler whoami` and verify the account. Set secrets on the correct existing Worker with `npx wrangler secret put NAME` once for each server-only value in .dev.vars.example. Existing matching secrets can stay. Never paste secrets into build logs. For staging use a different Worker name, vars, keys and KV. Avoid using the production config for staging.

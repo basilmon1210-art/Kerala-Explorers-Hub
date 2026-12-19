@@ -493,6 +493,14 @@ export type EventStatus = "draft" | "published" | "archived";
 export type EventPhase = "upcoming" | "happening_now" | "completed";
 
 export interface EventRow {
+  image_attribution?: string | null;
+  image_license?: string | null;
+  image_source?: string | null;
+  management?: "auto" | "manual";
+  verification?: string;
+  cleanup?: string;
+  source_url?: string;
+  last_verified_at?: string;
   id: string;
   title: string;
   slug: string;

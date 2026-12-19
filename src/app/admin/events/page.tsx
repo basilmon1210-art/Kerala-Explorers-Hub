@@ -1,3 +1,4 @@
+import Automation from "./Automation";
 import { requireRole } from "@/lib/auth";
 import { adminDb } from "@/lib/firebase/firestore";
 import ImageUploader from "@/components/admin/ImageUploader";
@@ -57,11 +58,11 @@ function EventForm({ e, districts }: { e?: EventRow; districts: Array<{ id: stri
   );
 }
 
-export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ error?: string; status?: string }> }) {
+export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ error?: string; status?: string; result?: string }> }) {
   await requireRole("admin");
-  const { error, status } = await searchParams;
+  const { error, status, result } = await searchParams;
   const [events, districts] = await Promise.all([
-    adminDb.list<EventRow>("events", status && ["draft", "published", "archived"].includes(status) ? { where: [["status", "==", status]] } : {}),
+    adminDb.list<EventRow>("events", status==="review" ? {where:[["verification","==","review"]]} : status && ["draft", "published", "archived"].includes(status) ? { where: [["status", "==", status]] } : {}),
     adminDb.list<{ name: string }>("districts", { select: ["name"] }),
   ]);
   districts.sort((a, b) => a.name.localeCompare(b.name));
@@ -73,8 +74,9 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
     <div>
       <PageTitle title="Events — What’s New in Kerala" subtitle="Published events that have not finished appear in the homepage carousel. Times are Indian Standard Time." />
       <ErrorBanner message={error} />
+      <Automation result={result} />
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
-        {["", "published", "draft", "archived"].map((s) => (
+        {["", "published", "draft", "review", "archived"].map((s) => (
           <a key={s || "all"} href={s ? `/admin/events?status=${s}` : "/admin/events"} className={`rounded-full px-3 py-1.5 transition-colors ${(status ?? "") === s ? "bg-spice text-white" : "bg-white/10 text-white/70 hover:bg-white/20"}`}>{s || "All"}</a>
         ))}
       </div>
@@ -90,7 +92,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
         <table className={tableClass}>
           <thead><tr><th className={thClass}>Event</th><th className={thClass}>When (IST)</th><th className={thClass}>Where</th><th className={thClass}>Status</th><th className={thClass}>Actions</th></tr></thead>
           <tbody>
-            {events.length === 0 && <tr><td colSpan={5} className={`${tdClass} py-10 text-center text-white/40`}>No events yet. Use “＋ New event”. Nothing is shown on the homepage until you publish one.</td></tr>}
+            {events.length === 0 && <tr><td colSpan={5} className={`${tdClass} py-10 text-center text-white/40`}>{status ? "No matching events." : "No events yet. Use “＋ New event” or preview daily discovery."}</td></tr>}
             {events.map((e) => {
               const phase = eventPhase(e, nowD);
               return (
@@ -98,6 +100,8 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                   <td className={tdClass}>
                     <span className="font-medium text-white">{e.title}</span> {e.featured && <Badge tone="sand">Featured</Badge>}
                     <p className="text-xs text-white/40">{e.category ?? "—"}</p>
+                    {e.management && <p className="text-xs">{e.management} · {e.verification} {e.cleanup==="pending" && "· cleanup pending"}</p>}
+                    {e.source_url?.startsWith("https://") && <a href={e.source_url} rel="noopener noreferrer" target="_blank" className="text-xs underline">View source</a>}
                   </td>
                   <td className={tdClass}>{dateLabel(e)}<p className="text-xs text-white/40">{timeLabel(e) || "all day"}</p></td>
                   <td className={tdClass}>{[e.location, e.district_id && dname.get(e.district_id)].filter(Boolean).join(", ") || "—"}</td>
@@ -106,7 +110,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                     {e.status === "published" && <Badge tone={phase === "happening_now" ? "orange" : phase === "completed" ? "neutral" : "sand"}>{PHASE_LABEL[phase]}</Badge>}
                   </td>
                   <td className={tdClass}>
-                    <div className="flex flex-wrap items-start gap-1.5">
+                    {e.cleanup==="pending" ? <span>Cleanup pending</span> : <div className="flex flex-wrap items-start gap-1.5">
                       <form action={setEventStatusAction}>
                         <input type="hidden" name="id" value={e.id} />
                         <input type="hidden" name="status" value={e.status === "published" ? "draft" : "published"} />
@@ -121,11 +125,11 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                           <EventForm e={e} districts={districts} />
                           <form action={deleteEventAction} className="mt-3">
                             <input type="hidden" name="id" value={e.id} />
-                            <ConfirmButton message={`Delete “${e.title}” permanently?`} className={dangerBtn}>Delete event</ConfirmButton>
+                            <ConfirmButton message={`Delete “${e.title}” permanently?`} className={dangerBtn}>{e.source_url ? "Delete and block" : "Delete event"}</ConfirmButton>
                           </form>
                         </div>
                       </details>
-                    </div>
+                    </div>}
                   </td>
                 </tr>
               );

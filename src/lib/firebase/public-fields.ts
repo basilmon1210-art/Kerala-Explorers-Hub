@@ -109,6 +109,7 @@ export const fields:Record<string,string[]>={
   "comment_count"
  ],
  "events": [
+  "image_attribution", "image_license", "image_source",
   "id",
   "title",
   "slug",
