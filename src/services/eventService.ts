@@ -1,7 +1,8 @@
 import { unstable_rethrow } from "next/navigation";
+import { withFirstProgramme } from "@/lib/discovery/highlights";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
-import { publicDb } from "@/lib/firebase/firestore";
-import { dateLabel, eventPhase, eventWindow, compareForDisplay, isShowable, timeLabel } from "@/lib/events";
+import { programmePending, publicDb } from "@/lib/firebase/firestore";
+import { dateLabel, eventPhase, eventWindow, compareHomeEvents, isShowable, timeLabel } from "@/lib/events";
 import { taxonomyMaps } from "@/services/taxonomyService";
 import type { EventCardData } from "@/components/common/EventsCarousel";
 import type { EventRow } from "@/types/entities";
@@ -20,9 +21,17 @@ export async function fetchHomeEvents(limit = 8): Promise<EventCardData[]> {
       taxonomyMaps(),
     ]);
     const now = new Date();
-    return rows
+    let events = rows;
+    try {
+      events = await withFirstProgramme(rows, tax.districts, now, programmePending);
+    } catch (error) {
+      unstable_rethrow(error);
+      // A failed source-status check must not hide the published catalogue.
+      console.warn("Unable to confirm programme sync status");
+    }
+    return events
       .filter((e) => isShowable(e, now))
-      .sort((a, b) => compareForDisplay(a, b, now))
+      .sort((a, b) => compareHomeEvents(a, b, now))
       .slice(0, limit)
       .map((e) => {
         const w = eventWindow(e);

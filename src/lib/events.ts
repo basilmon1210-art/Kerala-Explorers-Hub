@@ -8,7 +8,7 @@ import type { EventPhase, EventRow } from "../types/entities.ts";
 export const IST = "+05:30";
 export const EVENT_CATEGORIES = [
   "Festival", "Temple festival", "Cultural celebration", "Music festival", "Concert", "Party", "Public event",
-  "Food festival", "Exhibition", "Tourism event", "Local celebration", "Other",
+  "Food festival", "Exhibition", "Sports", "Tourism event", "Local celebration", "Other",
 ] as const;
 
 type Window = Pick<EventRow, "start_date" | "end_date" | "start_time" | "end_time">;
@@ -58,7 +58,7 @@ export function timeLabel(e: Pick<EventRow, "start_time" | "end_time">): string 
   return e.end_time ? `${one(e.start_time)} – ${one(e.end_time)}` : one(e.start_time);
 }
 
-/** Ordering for the homepage: happening now, then upcoming; inside each: featured, admin display order, soonest. */
+/** Administrator ordering: happening now, then upcoming; inside each: featured, admin display order, soonest. */
 export function compareForDisplay(a: EventRow, b: EventRow, now: Date = new Date()): number {
   const rank = (e: EventRow) => (eventPhase(e, now) === "happening_now" ? 0 : 1);
   return (
@@ -67,6 +67,12 @@ export function compareForDisplay(a: EventRow, b: EventRow, now: Date = new Date
     a.display_order - b.display_order ||
     eventWindow(a).start.getTime() - eventWindow(b).start.getTime()
   );
+}
+
+/** Give nearer days precedence before applying the administrator's daily priorities. */
+export function compareHomeEvents(a: EventRow, b: EventRow, now: Date): number {
+  const rank = (e: EventRow) => eventPhase(e, now) === "happening_now" ? 0 : 1;
+  return rank(a) - rank(b) || a.start_date.localeCompare(b.start_date) || compareForDisplay(a, b, now);
 }
 
 /** Events the homepage may show: published, and not yet completed. */

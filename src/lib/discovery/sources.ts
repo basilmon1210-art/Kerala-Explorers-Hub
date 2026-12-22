@@ -1,6 +1,7 @@
 import robotsParser from "robots-parser";
 import { unstable_rethrow } from "next/navigation.js";
-import { extract, trusted, https, tourism, type Candidate, type District } from "./calendar.ts";
+import { calendarAsset, readCarnival } from "./carnival.ts";
+import { carnivalSource, extract, trusted, https, tourism, type Candidate, type District } from "./calendar.ts";
 
 const bot = "KeralaExplorersHub";
 const decoder = new TextDecoder();
@@ -116,8 +117,16 @@ export async function discover(
     try {
       if (old && old.retry > now) throw Error("backoff");
       const res = await download(url, headers);
-      const rows =
-        res.status === 304 && old ? old.rows : extract(decoder.decode(await bounded(res, 1400000)), url, districts);
+      let rows: Candidate[];
+      if (res.status === 304 && old) rows = old.rows;
+      else {
+        const body = decoder.decode(await bounded(res, 1400000));
+        if (url === carnivalSource) {
+          const asset = calendarAsset(body);
+          if (!asset) throw Error("missing programme");
+          rows = readCarnival(decoder.decode(await bounded(await download(asset), 1800000)), districts);
+        } else rows = extract(body, url, districts);
+      }
       if (!rows.length) throw Error("no dated records");
       const size = JSON.stringify(rows).length;
       if (size < remaining) {
@@ -161,9 +170,12 @@ export async function discover(
     }
   }
   const queue = [...cards.values()].sort((a, b) => a.start_date.localeCompare(b.start_date));
-  const count = Math.min(queue.length, 5);
+  // Keep the soonest dates in the daily checks, rotating remaining detail slots.
+  const count = Math.min(queue.length, sources.includes(carnivalSource) ? 4 : 5);
+  const pinned = Math.min(2, count);
+  const rotation = queue.length - pinned;
   for (let i = 0; i < count; i++) {
-    const card = queue[(cursor + i) % queue.length];
+    const card = queue[i < pinned ? i : pinned + ((cursor + i - pinned) % rotation)];
     const details = await page(card.canonical_url);
     const match = details.find((c) => c.canonical_url === card.canonical_url);
     if (!match) {
@@ -183,6 +195,6 @@ export async function discover(
     result.rows.length = 150;
     result.failed.push("Source limit reached. Narrow the discovery window.");
   }
-  result.cursor = queue.length ? (cursor + count) % queue.length : 0;
+  result.cursor = rotation ? (cursor + count - pinned) % rotation : 0;
   return result;
 }
