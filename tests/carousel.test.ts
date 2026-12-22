@@ -191,16 +191,18 @@ test("an event whose time has come is relabelled 'Happening now' in the browser"
   await unmount();
 });
 
-test("external links open safely in a new tab; cards without a link are not links", async () => {
+test("event links and separate image search links open safely in new tabs", async () => {
   reset();
   const el = await mount([ev(1, { url: "https://tickets.example/x" }), ev(2)]);
   const a = el.querySelector("a")!;
   assert.equal(a.getAttribute("target"), "_blank"); assert.match(a.getAttribute("rel")!, /noopener/); assert.match(a.getAttribute("rel")!, /noreferrer/);
-  assert.equal(el.querySelectorAll("a").length, 1);
+  assert.equal(el.querySelectorAll('a[href^="https://tickets.example"]').length, 1);
+  assert.equal(el.querySelectorAll('a[href^="https://www.google.com/search"]').length, 2);
+  assert.equal(el.querySelectorAll('li')[1].querySelector("h3")!.closest("a"), null);
   await unmount();
 });
 
-test("missing and broken photos use local illustrations and remove stale credits", async () => {
+test("missing and broken photos use credited real photographs and remove stale credits", async () => {
   reset();
   const el = await mount([
     ev(1, { title: "Adoor Gajamela" }),
@@ -208,12 +210,19 @@ test("missing and broken photos use local illustrations and remove stale credits
     ev(3, { title: "Concert", cover: "https://images.unsplash.com/missing.jpg" }),
   ]);
   const src = () => Array.from(el.querySelectorAll("img"), (image) => image.getAttribute("src"));
-  assert.deepEqual(src(), ["/images/events/pooram.webp", "/missing.jpg", "https://images.unsplash.com/missing.jpg"]);
+  assert.deepEqual(src(), ["/event-photos/adoor.jpg", "/missing.jpg", "https://images.unsplash.com/missing.jpg"]);
   assert.match(el.textContent!, /Photo by Author/);
   for (const img of Array.from(el.querySelectorAll("img")).slice(1)) {
     await act(async () => { img.dispatchEvent(new dom.window.Event("error")); });
   }
-  assert.deepEqual(src(), ["/images/events/pooram.webp", "/images/events/run.webp", "/images/events/concert.webp"]);
+  assert.deepEqual(src(), ["/event-photos/adoor.jpg", "/event-photos/kochi-run.jpg", "/event-photos/concert.jpg"]);
   assert.doesNotMatch(el.textContent!, /Photo by Author/);
+  assert.match(el.textContent!, /Indian Navy/);
+  const backup = el.querySelector("img")!;
+  assert.match(backup.alt, /Adoor Parthasarathy Temple/);
+  await act(async () => { backup.dispatchEvent(new dom.window.Event("error")); });
+  assert.equal(el.querySelectorAll("li")[0].querySelector("img"), null);
+  assert.match(el.querySelectorAll("li")[0].textContent!, /14 Jan 2027/);
+  assert.doesNotMatch(el.textContent!, /Saatvik.Jacob/);
   await unmount();
 });

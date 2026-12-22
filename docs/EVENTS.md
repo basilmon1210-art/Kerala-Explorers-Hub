@@ -33,7 +33,11 @@ Publishing, unpublishing, archiving or editing an imported record switches it to
 
 ## Event covers
 
-The homepage sorts ongoing events first, then upcoming dates in chronological order. Featured status and admin ordering break ties within a date. Up to 16 events are shown. If the photo is missing or fails to load, the card uses a locally served WebP illustration selected by title, category or venue. These illustrations are shared site assets and are independent of R2 and the photo cleanup job.
+The homepage sorts ongoing events first, then upcoming dates in chronological order. Featured status and admin ordering break ties within a date. Up to 16 events are shown. Cards prioritize an uploaded cover or licensed photo saved by the scheduled importer. Missing or broken images fall back to a real photograph from the reviewed library in public/event-photos. The title, artist, venue and subject matching rules also apply to future listings. When no match exists, or a fallback fails, the card keeps the date and details without a broken image. No AI image generator is used.
+
+Each related photograph is captioned with its actual subject, source, photographer and license. An earlier concert, a different race or a venue photograph provides context and does not document the upcoming event. See src/lib/event-photos.json for file titles, source pages, authors, licenses and display positions. These are Wikimedia-hosted JPEG renditions served locally without pixel edits. The display crops to the card using CSS. Each photo retains its own license, including ShareAlike terms where applicable. Public library files are independent of event-specific photo cleanup.
+
+The Google Images link opens a search for the event and location only when clicked. There is no automated scraping, referrer sharing or republishing of Google thumbnails. Check the original publisher, photographer and reuse terms before adding another photo. For a shared fallback, add the JPEG and attribution, then update src/lib/event-photo.ts and its tests. The daily importer can still use qualifying organizer photos with private storage enabled.
 
 ### Optional managed photos
 
@@ -43,7 +47,7 @@ The existing IMAGES binding resizes and encodes. Storage requires a private R2 b
 "r2_buckets": [{ "binding": "EVENT_IMAGES", "bucket_name": "your-existing-private-bucket" }]
 ```
 
-The job accepts only explicitly credited CC BY 4.0 and CC0 1.0 images, with corresponding creativecommons.org license URLs. Source hosts are approved by default for image fetches. EVENT_IMAGE_HOSTS can add exact image hosts. Optional EVENT_CATEGORY_IMAGES accepts a JSON object keyed by existing event category. Each value must be an approved image object with url, creditText and license. The category image is a fallback after the event and organizer images. Without confirmed rights, bindings or a valid download the site uses the local artwork. No external source image is deleted.
+The job accepts only explicitly credited CC BY 4.0 and CC0 1.0 images, with corresponding creativecommons.org license URLs. Source hosts are approved by default for image fetches. EVENT_IMAGE_HOSTS can add exact image hosts. Optional EVENT_CATEGORY_IMAGES accepts a JSON object keyed by existing event category. Each value must be an approved image object with url, creditText and license. The category image is a fallback after the event and organizer images. Without confirmed rights, bindings or a valid download the site checks the reviewed photo library. No external source image is deleted.
 
 Each file is at most 4 MiB before conversion and must pass type, signature, decoded dimensions and pixel limits. Images are padded to 1200 × 675 WebP. Up to two images are attempted per IST day. Serve only the generated names in managed-events/v1/ through the public image route. Keep the bucket bound until all pending cleanup has finished. Never reuse these private-bucket object keys for other features.
 
