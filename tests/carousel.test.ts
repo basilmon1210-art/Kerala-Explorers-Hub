@@ -199,3 +199,21 @@ test("external links open safely in a new tab; cards without a link are not link
   assert.equal(el.querySelectorAll("a").length, 1);
   await unmount();
 });
+
+test("missing and broken photos use local illustrations and remove stale credits", async () => {
+  reset();
+  const el = await mount([
+    ev(1, { title: "Adoor Gajamela" }),
+    ev(2, { title: "Toofan Marathon", cover: "/missing.jpg", credit: {name:"Author",source:"https://example.org",license:"https://creativecommons.org/licenses/by/4.0/"} }),
+    ev(3, { title: "Concert", cover: "https://images.unsplash.com/missing.jpg" }),
+  ]);
+  const src = () => Array.from(el.querySelectorAll("img"), (image) => image.getAttribute("src"));
+  assert.deepEqual(src(), ["/images/events/pooram.webp", "/missing.jpg", "https://images.unsplash.com/missing.jpg"]);
+  assert.match(el.textContent!, /Photo by Author/);
+  for (const img of Array.from(el.querySelectorAll("img")).slice(1)) {
+    await act(async () => { img.dispatchEvent(new dom.window.Event("error")); });
+  }
+  assert.deepEqual(src(), ["/images/events/pooram.webp", "/images/events/run.webp", "/images/events/concert.webp"]);
+  assert.doesNotMatch(el.textContent!, /Photo by Author/);
+  await unmount();
+});

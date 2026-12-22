@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation.js";
 import { adminDb, type BatchOp } from "../firebase/firestore.ts";
-import { dateIST, dayMs, hosts, licensedImage, trusted, type District } from "./calendar.ts";
+import { carnivalSource, dateIST, dayMs, hosts, licensedImage, trusted, type District } from "./calendar.ts";
 import { acquire, bindings, imagePath, mediaRoot, validKey, type Bindings, type MediaRecord } from "./media.ts";
 import { counts, plan, settings, type Block, type Counts, type Managed, type Settings } from "./plan.ts";
 import { discover, downloader, searchLinks, type PageCache } from "./sources.ts";
@@ -135,6 +135,9 @@ export async function runDiscovery(options: Options = {}) {
       created: lock.created + work.created,
       attempts: lock.attempts + uploads.length,
       cursor: batch.cursor,
+      ...(batch.rows.some((e) => e.source_url === carnivalSource && e.verified)
+        ? { committeeSyncedAt: new Date(now).toISOString() }
+        : {}),
     };
     // Reserve file names and daily quota, and hide expired cards BEFORE touching storage.
     await checkpoint(progress, ops);

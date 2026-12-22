@@ -24,13 +24,18 @@ Publishing, unpublishing, archiving or editing an imported record switches it to
 
 ## Sources and costs
 
-- Eight Kerala Tourism category calendars are the default. The importer reads public dated cards and their event-specific JSON-LD. It does not execute page scripts. It can also read explicitly dated RSS items and schema.org Event JSON from approved sources. A publisher layout change or missing date can reduce coverage. Districts come from the existing Firestore district catalogue. No dates or venues are guessed.
+- The defaults include eight Kerala Tourism category calendars and the [Cochin Carnival committee programme](https://cochincarnival.org/). The importer reads public dated cards and their event-specific JSON-LD. For the committee it reads the published date range and structured programme data from the same-origin versioned asset. It selects one highlight each day alongside the festival itself. The marathon links to its organizer. It does not execute page scripts. It can also read explicitly dated RSS items and schema.org Event JSON from approved sources. A publisher layout change or missing date can reduce coverage. Districts come from the existing Firestore district catalogue. No dates or venues are guessed.
+- A reviewed snapshot of the December 2026 programme covers the interval before the first successful committee import. It expires 72 hours after capture at the latest. The homepage only uses it when discovery and the source are enabled, Ernakulam is present and the first import is still pending. It never writes these entries to Firestore. Custom source lists remain under admin control. Include https://cochincarnival.org/ in a custom list to enable the programme.
 - For other official publishers set EVENT_SOURCE_HOSTS to comma-separated exact hostnames in Worker configuration. Only approve public hosts whose policies allow this use. Add their HTTPS feed or calendar URLs under Events. Never use credential-bearing URLs. Search and image hosts never receive Firebase, chat or search credentials.
 - Optional search uses BRAVE_SEARCH_KEY as a Worker secret. Enable the search checkbox to permit one daily Brave Search API request. Only approved result hosts are fetched and results must independently pass the same structured-data checks. Leave this off to avoid provider costs.
-- A run bounds source requests at 16 including robots files, calendar reads and up to five rotating detail checks. At most 150 candidates enter reconciliation. Conditional requests reuse cached structured rows. Timeouts, backoff, robots restrictions and rate limits can defer some pages. The run records failures and the next detail cursor.
+- A run bounds source requests at 16 including robots files, calendar reads and up to four detail checks with the committee enabled (five without it). The nearest two dates are checked first. Remaining slots rotate. At most 150 candidates enter reconciliation. Conditional requests reuse cached structured rows. Timeouts, backoff, robots restrictions and rate limits can defer some pages. The run records failures and the next detail cursor.
 - The admin job reads bounded inventories once per run. It stops safely over 300 event records, 300 managed image records or 500 blocks to avoid deleting anything based on partial information. Review those limits before growth. Public reads use the existing published-field projection and optional KEH_CACHE. No homepage request initiates discovery.
 
-## Optional managed covers
+## Event covers
+
+The homepage sorts ongoing events first, then upcoming dates in chronological order. Featured status and admin ordering break ties within a date. Up to 16 events are shown. If the photo is missing or fails to load, the card uses a locally served WebP illustration selected by title, category or venue. These illustrations are shared site assets and are independent of R2 and the photo cleanup job.
+
+### Optional managed photos
 
 The existing IMAGES binding resizes and encodes. Storage requires a private R2 binding called EVENT_IMAGES. No bucket is provisioned by this code. Check the account allowance and pricing before enabling storage. Keep public bucket access off. Add the following top-level property to wrangler.jsonc using the actual approved bucket name.
 
@@ -38,7 +43,7 @@ The existing IMAGES binding resizes and encodes. Storage requires a private R2 b
 "r2_buckets": [{ "binding": "EVENT_IMAGES", "bucket_name": "your-existing-private-bucket" }]
 ```
 
-The job accepts only explicitly credited CC BY 4.0 and CC0 1.0 images, with corresponding creativecommons.org license URLs. Source hosts are approved by default for image fetches. EVENT_IMAGE_HOSTS can add exact image hosts. Optional EVENT_CATEGORY_IMAGES accepts a JSON object keyed by existing event category. Each value must be an approved image object with url, creditText and license. The category image is a fallback after the event and organizer images. Without confirmed rights, bindings or a valid download the existing placeholder remains. No external source image is deleted.
+The job accepts only explicitly credited CC BY 4.0 and CC0 1.0 images, with corresponding creativecommons.org license URLs. Source hosts are approved by default for image fetches. EVENT_IMAGE_HOSTS can add exact image hosts. Optional EVENT_CATEGORY_IMAGES accepts a JSON object keyed by existing event category. Each value must be an approved image object with url, creditText and license. The category image is a fallback after the event and organizer images. Without confirmed rights, bindings or a valid download the site uses the local artwork. No external source image is deleted.
 
 Each file is at most 4 MiB before conversion and must pass type, signature, decoded dimensions and pixel limits. Images are padded to 1200 × 675 WebP. Up to two images are attempted per IST day. Serve only the generated names in managed-events/v1/ through the public image route. Keep the bucket bound until all pending cleanup has finished. Never reuse these private-bucket object keys for other features.
 

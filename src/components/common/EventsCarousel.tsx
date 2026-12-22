@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { eventArtwork } from "@/lib/event-art";
 import { canOptimizeImage, eventPlace, PHASE_LABEL } from "@/lib/events";
 import type { EventPhase } from "@/types/entities";
 
@@ -164,7 +165,7 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
       onFocus={() => (hold.current.focus = true)}
       onBlur={() => (hold.current.focus = false)}
     >
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div>
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{heading}</h2>
           <p className="mt-1 text-sm text-ink-soft">{subheading}</p>
@@ -187,16 +188,16 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
           <ul
             ref={track}
             aria-live={autoplaying ? "off" : "polite"}
-            className="relative -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+            className="relative mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {items.map((e, i) => (
-              <li key={e.id} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} className="w-[92%] shrink-0 snap-start sm:w-[80%] lg:w-[calc(50%-0.5rem)]">
+              <li key={e.id} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} className="w-full min-w-0 shrink-0 snap-start sm:w-[80%] lg:w-[calc(50%-0.5rem)]">
                 <EventCard e={e} index={i} />
               </li>
             ))}
           </ul>
           {canScroll && (
-            <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Choose an event">
+            <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Choose an event">
               {items.map((e, i) => (
                 <button
                   key={e.id}
@@ -216,28 +217,31 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
 }
 
 function EventCard({ e, index }: { e: EventCardData; index: number }) {
+  const [failedCover, setFailedCover] = useState<string | null>(null);
+  const cover = e.cover && e.cover !== failedCover ? e.cover : null;
+  const fallback = eventArtwork(e.title, e.category, e.location);
+  const onError = () => setFailedCover(e.cover);
   const meta = [e.dateLabel, e.timeLabel].filter(Boolean).join(" · ");
   const place = eventPlace(e.location, e.district);
   const body = (
     <>
-      <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-kerala-green to-coffee">
-        {e.cover &&
-          (canOptimizeImage(e.cover) ? (
-            <Image src={e.cover} alt="" fill sizes="(min-width: 1024px) 46vw, 92vw" loading={index < 2 ? "eager" : "lazy"} className="object-cover" />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.cover} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-          ))}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+      <div className="relative aspect-video w-full min-h-52 overflow-hidden rounded-3xl bg-gradient-to-br from-kerala-green to-coffee">
+        {cover && canOptimizeImage(cover) ? (
+          <Image src={cover} alt="" fill sizes="(min-width: 1024px) 46vw, 92vw" loading={index < 2 ? "eager" : "lazy"} onError={onError} className="object-cover" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover ?? fallback} alt="" onError={cover ? onError : undefined} loading={index < 2 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {e.category && <span className="glass rounded-full px-2.5 py-1 text-[11px] font-bold text-white">{e.category}</span>}
+          {e.category && <span className="rounded-full bg-black/60 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-white">{e.category}</span>}
           <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${e.phase === "happening_now" ? "bg-spice text-white" : "bg-white/90 text-ink"}`}>{PHASE_LABEL[e.phase]}</span>
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-4 pt-8 drop-shadow-sm sm:p-5 sm:pt-10">
           <h3 className="line-clamp-2 font-display text-lg font-extrabold leading-snug tracking-tight text-white sm:text-xl">{e.title}</h3>
           <p className="mt-1 text-xs font-medium text-white/85 sm:text-sm">{meta}</p>
-          {place && <p className="line-clamp-1 text-xs text-white/70 sm:text-sm">📍 {place}</p>}
-          {e.description && <p className="mt-1.5 line-clamp-2 hidden text-xs text-white/75 sm:block">{e.description}</p>}
+          {place && <p className="line-clamp-2 text-xs text-white/90 sm:line-clamp-1 sm:text-sm">📍 {place}</p>}
+          {e.description && <p className="mt-1.5 hidden text-xs text-white/85 sm:line-clamp-2">{e.description}</p>}
         </div>
       </div>
     </>
@@ -247,8 +251,8 @@ function EventCard({ e, index }: { e: EventCardData; index: number }) {
   ) : (
     <div>{body}</div>
   );
-  return e.credit ? <div>{card}
-    <p className="mt-1 text-xs text-white/70">
+  return cover && e.credit ? <div>{card}
+    <p className="mt-1 text-xs text-ink-soft">
       <a href={e.credit.source} rel="noopener noreferrer" target="_blank">Photo by {e.credit.name}</a>
       {" · "}<a href={e.credit.license} rel="noopener noreferrer" target="_blank">{e.credit.license.includes("/zero/")?"CC0":"CC BY 4.0"}</a> · resized
     </p>

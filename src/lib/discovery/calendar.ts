@@ -2,16 +2,20 @@ import { Parser } from "htmlparser2";
 import { eventWindow, validateEventDates } from "../events.ts";
 
 export const tourism = "www.keralatourism.org";
+export const carnivalSource = "https://cochincarnival.org/";
 export const defaultSources = [
-  "tourism-events",
-  "traditional-festivals",
-  "boat-races",
-  "feasts",
-  "patayani",
-  "theyyam",
-  "pooram",
-  "music-festival",
-].map((x) => "https://" + tourism + "/event/" + x + "/");
+  carnivalSource,
+  ...[
+    "tourism-events",
+    "traditional-festivals",
+    "boat-races",
+    "feasts",
+    "patayani",
+    "theyyam",
+    "pooram",
+    "music-festival",
+  ].map((x) => "https://" + tourism + "/event/" + x + "/"),
+];
 export type District = { id: string; name: string };
 export type Poster = { url: string; credit: string; license: string };
 type Obj = Record<string, unknown>;
@@ -63,6 +67,7 @@ export function trusted(url: string, allowed: Set<string>) {
 export function hosts(extra = "") {
   return new Set([
     tourism,
+    new URL(carnivalSource).hostname,
     ...extra
       .split(",")
       .map((h) => h.trim().toLowerCase())
@@ -99,6 +104,8 @@ function matchDistrict(place: string, districts: District[]) {
   return matched.length === 1 ? matched[0].id : null;
 }
 function category(s: string) {
+  if (/\b(marathon|race run|half marathon)\b/i.test(s)) return "Sports";
+  if (/\b(carnival|perunnal|feast|gajamela)\b/i.test(s)) return "Festival";
   if (/\b(food|culinary)\b/i.test(s)) return "Food festival";
   if (/\bconcert\b/i.test(s)) return "Concert";
   if (/\b(music|jazz)\b/i.test(s)) return "Music festival";

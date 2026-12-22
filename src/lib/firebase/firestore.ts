@@ -389,6 +389,15 @@ function project(col:string,opts:QueryOptions){
  return {...opts,select};
 }
 const privateReads=readApi(true);
+// Cache only the boolean locally. Admin settings and job metadata stay private.
+export async function programmePending(source:string): Promise<boolean> {
+   return cachedRead("events",["programmePending",source],async()=>{
+     const state=await privateReads.getMany("eventAutomation",["settings","run"]);
+     const settings=state.find(d=>d.id==="settings");
+     const run=state.find(d=>d.id==="run");
+     return settings?.enabled!==false && (!settings?.sources || (Array.isArray(settings.sources) && settings.sources.includes(source))) && !run?.committeeSyncedAt;
+   },false);
+}
 export const publicDb={
  async list<T=Any>(col:string,opts:QueryOptions={}){
   const options=project(col,opts);

@@ -25,7 +25,7 @@ export default async function HomePage() {
     fetchCategories(8),
     fetchDistricts(4),
     fetchFeaturedStories(8),
-    fetchHomeEvents(8),
+    fetchHomeEvents(16),
   ]);
 
   return (
