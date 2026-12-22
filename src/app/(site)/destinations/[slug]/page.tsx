@@ -7,6 +7,7 @@ import DestinationActions from "@/components/destinations/DestinationActions";
 import ViewTracker from "@/components/destinations/ViewTracker";
 import DestinationComments from "@/components/destinations/comments/DestinationComments";
 import SuggestionForm from "@/components/common/SuggestionForm";
+import { destinationPhoto } from "@/lib/destination-photo";
 import { mediaImage } from "@/lib/images";
 import DestinationTabs from "@/components/destinations/DestinationTabs";
 import DestinationOverview from "@/components/destinations/DestinationOverview";
@@ -37,6 +38,8 @@ export default async function DestinationDetailPage({ params }: PageProps) {
     fetchRelatedDestinations(dest.id, dest.district_id, dest.category_id, 4),
   ]);
 
+  const uploaded = dest.cover_image || dest.thumbnail;
+  const photo = destinationPhoto(dest.slug, uploaded);
   const isFood = dest.content_type === "food";
   const hasCoordinates = isValidCoord(dest.latitude, dest.longitude);
 
@@ -70,20 +73,21 @@ export default async function DestinationDetailPage({ params }: PageProps) {
       {/* Destination Hero - Half Screen Height */}
       <section className="relative flex h-[50vh] min-h-[300px] max-h-[500px] items-end overflow-hidden bg-coffee text-white">
         <Image
-          src={mediaImage(
-            dest.cover_image ?? dest.thumbnail,
-            dest.slug,
-            1600,
-            900
-          )}
-          alt={dest.name}
+          src={photo?.src ?? mediaImage(uploaded, dest.slug, 1600, 900)}
+          alt={photo?.caption ?? dest.name}
+          unoptimized={Boolean(photo)}
+          style={photo ? { objectPosition: photo.position } : undefined}
           fill
           priority
           sizes="100vw"
-          className="object-cover opacity-60"
+          className={photo ? "object-cover" : "object-cover opacity-60"}
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-coffee via-coffee/40 to-transparent" />
+        <div
+          className={photo
+            ? "absolute inset-0 bg-gradient-to-t from-deep-charcoal/95 via-deep-charcoal/50 to-transparent"
+            : "absolute inset-0 bg-gradient-to-t from-coffee via-coffee/40 to-transparent"}
+        />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 py-8 sm:py-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -129,6 +133,13 @@ export default async function DestinationDetailPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      {photo && (
+        <p className="mx-auto w-full max-w-7xl px-4 pt-3 text-xs leading-relaxed text-deep-charcoal/80">
+          {photo.caption} · <a className="underline" href={photo.source} target="_blank" rel="noopener noreferrer">{photo.author}</a>
+          {" · "}<a className="underline" href={photo.licenseUrl} target="_blank" rel="noopener noreferrer">{photo.license}</a>
+        </p>
+      )}
 
       {/* Destination Content */}
       <div className="mx-auto max-w-7xl px-4 py-10">

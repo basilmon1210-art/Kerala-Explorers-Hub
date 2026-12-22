@@ -4,7 +4,7 @@ import PageHero from "@/components/common/PageHero";
 import DestinationCard from "@/components/destinations/DestinationCard";
 import DestinationFilterBar from "@/components/destinations/DestinationFilterBar";
 import EmptyState from "@/components/common/EmptyState";
-import { tileImage } from "@/lib/images";
+import { destinationPhotos } from "@/lib/destination-photo";
 import { fetchDestinations } from "@/services/destinationService";
 import { fetchCategories, fetchDistricts } from "@/services/taxonomyService";
 
@@ -42,7 +42,7 @@ export default async function DestinationsPage({ searchParams }: PageProps) {
         crumb="Destinations"
         title="Popular Destinations"
         subtitle="Explore the most visited and best-loved places across Kerala"
-        image={tileImage("kerala-destinations", 1600, 600)}
+        image={destinationPhotos["alleppey-houseboat-cruise"].src}
       />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <Suspense fallback={<div className="h-12 w-full animate-pulse rounded-2xl bg-sand-light/50" />}>
