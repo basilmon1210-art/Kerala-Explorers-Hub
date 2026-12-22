@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { eventArtwork } from "@/lib/event-art";
+import { eventPhoto, googleImages } from "@/lib/event-photo";
 import { canOptimizeImage, eventPlace, PHASE_LABEL } from "@/lib/events";
 import type { EventPhase } from "@/types/entities";
 
@@ -217,10 +217,14 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
 }
 
 function EventCard({ e, index }: { e: EventCardData; index: number }) {
-  const [failedCover, setFailedCover] = useState<string | null>(null);
-  const cover = e.cover && e.cover !== failedCover ? e.cover : null;
-  const fallback = eventArtwork(e.title, e.category, e.location);
-  const onError = () => setFailedCover(e.cover);
+  const [failed, setFailed] = useState<string[]>([]);
+  const cover = e.cover && !failed.includes(e.cover) ? e.cover : null;
+  const related = cover ? null : eventPhoto(e.title, e.category, e.location);
+  const photo = related && !failed.includes(related.src) ? related : null;
+  const src = cover ?? photo?.src;
+  const onError = () => {
+    if (src) setFailed((previous) => previous.includes(src) ? previous : [...previous, src]);
+  };
   const meta = [e.dateLabel, e.timeLabel].filter(Boolean).join(" · ");
   const place = eventPlace(e.location, e.district);
   const body = (
@@ -228,18 +232,24 @@ function EventCard({ e, index }: { e: EventCardData; index: number }) {
       <div className="relative aspect-video w-full min-h-52 overflow-hidden rounded-3xl bg-gradient-to-br from-kerala-green to-coffee">
         {cover && canOptimizeImage(cover) ? (
           <Image src={cover} alt="" fill sizes="(min-width: 1024px) 46vw, 92vw" loading={index < 2 ? "eager" : "lazy"} onError={onError} className="object-cover" />
-        ) : (
+        ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover ?? fallback} alt="" onError={cover ? onError : undefined} loading={index < 2 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <img key={src} src={src} alt={photo?.caption ?? ""} onError={onError} loading={index < 2 ? "eager" : "lazy"}
+            style={photo ? { objectPosition: "50% " + photo.position + "%" } : undefined}
+            decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <p className="absolute left-4 top-12 font-display text-lg font-bold text-white/90 sm:left-5 sm:top-16 sm:text-2xl">
+            {e.dateLabel}
+          </p>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {e.category && <span className="rounded-full bg-black/60 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-white">{e.category}</span>}
           <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${e.phase === "happening_now" ? "bg-spice text-white" : "bg-white/90 text-ink"}`}>{PHASE_LABEL[e.phase]}</span>
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-4 pt-8 drop-shadow-sm sm:p-5 sm:pt-10">
           <h3 className="line-clamp-2 font-display text-lg font-extrabold leading-snug tracking-tight text-white sm:text-xl">{e.title}</h3>
-          <p className="mt-1 text-xs font-medium text-white/85 sm:text-sm">{meta}</p>
+          {(src || e.timeLabel) && <p className="mt-1 text-xs font-medium text-white/85 sm:text-sm">{src ? meta : e.timeLabel}</p>}
           {place && <p className="line-clamp-2 text-xs text-white/90 sm:line-clamp-1 sm:text-sm">📍 {place}</p>}
           {e.description && <p className="mt-1.5 hidden text-xs text-white/85 sm:line-clamp-2">{e.description}</p>}
         </div>
@@ -251,10 +261,32 @@ function EventCard({ e, index }: { e: EventCardData; index: number }) {
   ) : (
     <div>{body}</div>
   );
-  return cover && e.credit ? <div>{card}
-    <p className="mt-1 text-xs text-ink-soft">
-      <a href={e.credit.source} rel="noopener noreferrer" target="_blank">Photo by {e.credit.name}</a>
-      {" · "}<a href={e.credit.license} rel="noopener noreferrer" target="_blank">{e.credit.license.includes("/zero/")?"CC0":"CC BY 4.0"}</a> · resized
-    </p>
-  </div> : card;
+  return (
+    <div>
+      {card}
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1 text-xs text-ink-soft">
+        {photo ? (
+          <p>
+            <a href={photo.source} title={photo.title} rel="noopener noreferrer" target="_blank" className="hover:underline">
+              {photo.caption}
+            </a>
+            {" · "}
+            {photo.publisher ? <a href={photo.publisher} rel="noopener noreferrer" target="_blank" className="hover:underline">{photo.author}</a> : photo.author}
+            {" · "}
+            <a href={photo.licenseUrl} rel="noopener noreferrer" target="_blank" className="underline">{photo.license}</a>
+          </p>
+        ) : cover && e.credit ? (
+          <p>
+            <a href={e.credit.source} rel="noopener noreferrer" target="_blank">Photo by {e.credit.name}</a>
+            {" · "}<a href={e.credit.license} rel="noopener noreferrer" target="_blank" className="underline">{e.credit.license.includes("/zero/") ? "CC0" : "CC BY 4.0"}</a> · resized
+          </p>
+        ) : null}
+        <a href={googleImages(e.title, e.location)} target="_blank" rel="noopener noreferrer"
+          aria-label={`Search Google Images for ${e.title} (opens in a new tab)`}
+          className="whitespace-nowrap font-medium text-kerala-green hover:underline">
+          Google Images
+        </a>
+      </div>
+    </div>
+  );
 }

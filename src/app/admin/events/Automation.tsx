@@ -94,7 +94,7 @@ export default async function Automation({ result }: { result?: string }) {
                 />
               </label>
             </div>
-            {!storage && <p>Events without photos use illustrations. Automatic photo downloads require private R2 and Images.</p>}
+            {!storage && <p>Cards match real photos by event, artist, venue or subject. Downloading new organizer photos requires private R2 and Images.</p>}
             <label>
               <input type="checkbox" name="searches" defaultChecked={!!config.searches} /> Supplement calendars with one
               daily Brave search {search ? "" : "(API key missing)"}

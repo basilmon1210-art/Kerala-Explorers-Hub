@@ -10,7 +10,8 @@ import { discover } from "../src/lib/discovery/sources.ts";
 import { plan, settings } from "../src/lib/discovery/plan.ts";
 import { withFirstProgramme } from "../src/lib/discovery/highlights.ts";
 import { compareHomeEvents, dateLabel, eventPhase, timeLabel } from "../src/lib/events.ts";
-import { eventArtwork } from "../src/lib/event-art.ts";
+import { eventPhoto, googleImages } from "../src/lib/event-photo.ts";
+import photos from "../src/lib/event-photos.json" with { type: "json" };
 import { sniffImage } from "../src/lib/drive/image.ts";
 
 const now = new Date("2026-12-22T20:00:00+05:30");
@@ -107,27 +108,49 @@ test("First programme honours the source switch, successful sync, duplicate prot
   assert.equal(eventPhase(ordered[0], new Date("2027-01-02T00:00:00+05:30")), "completed");
 });
 
-test("Both the new listings and existing festival cards have small local WebP covers", async () => {
+test("All December and January highlights select distinct attributable photographs", async () => {
   const entries = await withFirstProgramme([], names, now, async () => true);
-  const keys = entries.map((x) => eventArtwork(x.title, x.category, x.location));
+  const matches = entries.map((e) => eventPhoto(e.title, e.category, e.location));
   for (const title of [
     "Adoor Gajamela",
     "Arthunkal Perunnal",
     "Athirampuzha Perunnal",
     "Uthralikkavu Pooram",
     "Arattupuzha Pooram",
-    "New Year",
-    "Christmas",
-    "Dance",
-    "Unknown",
   ])
-    keys.push(eventArtwork(title, "Public event"));
-  assert.equal(new Set(keys).size, 18);
-  for (const path of new Set(keys)) {
-    const bytes = readFileSync(new URL("../public" + path, import.meta.url));
-    assert.equal(sniffImage(bytes), "image/webp");
-    assert.ok(bytes.length < 100000);
+    matches.push(eventPhoto(title, "Public event"));
+  assert.equal(matches.length, 16);
+  assert.equal(new Set(matches.map((p) => p?.src)).size, 16);
+  for (const item of matches) {
+    assert.ok(item);
+    assert.match(item.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   }
+  assert.equal(matches[5]?.caption, "Kochi Navy Marathon, 2017");
+  assert.equal(matches[6]?.author, "Akshaysekhar");
+  assert.equal(matches[8]?.src, "/event-photos/sithara.jpg");
+});
+
+test("Each bundled photo is a JPEG with a source, license, author and caption", () => {
+  for (const [key, photo] of Object.entries(photos)) {
+    const bytes = readFileSync(new URL("../public/event-photos/" + key + ".jpg", import.meta.url));
+    assert.equal(sniffImage(bytes), "image/jpeg");
+    assert.ok(bytes.length < 500000);
+    assert.ok(photo.author && photo.caption && photo.title && photo.license);
+    assert.equal(new URL(photo.source).hostname, "commons.wikimedia.org");
+    assert.ok(["creativecommons.org", "data.gov.in"].includes(new URL(photo.licenseUrl).hostname));
+    assert.equal(new URL(photo.licenseUrl).protocol, "https:");
+  }
+});
+
+test("Future events use reviewed subjects and venues or keep the date without guessing", () => {
+  assert.match(eventPhoto("Nehru Trophy Boat Race 2027", null)!.src, /boat-race\.jpg$/);
+  assert.match(eventPhoto("Theyyam performance", "Festival")!.src, /theyyam\.jpg$/);
+  assert.match(eventPhoto("Annual meeting", null, "Vasco da Gama Square, Fort Kochi")!.src, /fort-kochi\.jpg$/);
+  assert.equal(eventPhoto("Open chess tournament", "Sports", "Kannur"), null);
+  const link = new URL(googleImages("Music & Dance #1", "Main Hall, Kochi"));
+  assert.equal(link.origin, "https://www.google.com");
+  assert.equal(link.searchParams.get("udm"), "2");
+  assert.equal(link.searchParams.get("q"), "Music & Dance #1 Main Hall, Kochi Kerala");
 });
 
 test("Scheduled committee sync replaces the first programme without duplicating records", async (t) => {
