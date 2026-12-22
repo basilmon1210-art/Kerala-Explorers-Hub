@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canOptimizeImage, PHASE_LABEL } from "@/lib/events";
+import { canOptimizeImage, eventPlace, PHASE_LABEL } from "@/lib/events";
 import type { EventPhase } from "@/types/entities";
 
 export interface EventCardData {
@@ -217,7 +217,7 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
 
 function EventCard({ e, index }: { e: EventCardData; index: number }) {
   const meta = [e.dateLabel, e.timeLabel].filter(Boolean).join(" · ");
-  const place = [e.location, e.district].filter(Boolean).join(", ");
+  const place = eventPlace(e.location, e.district);
   const body = (
     <>
       <div className="relative aspect-video overflow-hidden rounded-3xl bg-gradient-to-br from-kerala-green to-coffee">

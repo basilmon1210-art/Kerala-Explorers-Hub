@@ -32,6 +32,14 @@ export const PHASE_LABEL: Record<EventPhase, string> = { upcoming: "Upcoming", h
 
 const fmt = (d: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", ...opts }).format(new Date(`${d}T12:00:00${IST}`));
 
+/** Some approved sources already include the district in the venue address. */
+export function eventPlace(location: string | null, district: string | null): string {
+  const venue = location?.trim().replace(/[,\s]+$/, "") ?? "";
+  const name = district?.trim() ?? "";
+  const included = venue.split(",").some(part => part.trim().toLowerCase() === name.toLowerCase());
+  return !name || included ? venue : [venue, name].filter(Boolean).join(", ");
+}
+
 /** "14 Jan 2027", "14 – 16 Jan 2027" or "30 Jan – 2 Feb 2027". */
 export function dateLabel(e: Pick<EventRow, "start_date" | "end_date">): string {
   const { start_date: a, end_date: b } = e;

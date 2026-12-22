@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canOptimizeImage, compareForDisplay, dateLabel, eventPhase, eventWindow, isShowable, timeLabel, validateEventDates } from "../src/lib/events.ts";
+import { canOptimizeImage, compareForDisplay, dateLabel, eventPlace, eventPhase, eventWindow, isShowable, timeLabel, validateEventDates } from "../src/lib/events.ts";
 import type { EventRow } from "../src/types/entities.ts";
 
 const ev = (o: Partial<EventRow>): EventRow => ({
@@ -85,4 +85,13 @@ test("only hosts that next.config allows go through next/image", () => {
   assert.equal(canOptimizeImage("https://evil.example/x.png"), false);
   assert.equal(canOptimizeImage("http://images.unsplash.com/x.png"), false);
   assert.equal(canOptimizeImage("not a url"), false);
+});
+
+test("venue labels include the district only once and preserve standalone district names", () => {
+  assert.equal(eventPlace("Temple, Pathanamthitta", "Pathanamthitta"), "Temple, Pathanamthitta");
+  assert.equal(eventPlace("Hall,  KOTTAYAM, ", "Kottayam"), "Hall,  KOTTAYAM");
+  assert.equal(eventPlace("Kottayam Club", "Kottayam"), "Kottayam Club, Kottayam");
+  assert.equal(eventPlace(null, "Alappuzha"), "Alappuzha");
+  assert.equal(eventPlace("Hall", null), "Hall");
+  assert.equal(eventPlace(null, null), "");
 });
