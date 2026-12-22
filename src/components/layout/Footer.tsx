@@ -23,6 +23,7 @@ const COLUMNS = [
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
       { href: "/cookies", label: "Cookie Policy" },
+      { href: "/photo-credits", label: "Photo credits" },
     ],
   },
 ] as const;
@@ -49,6 +50,7 @@ export default function Footer() {
                   <li key={l.label}>
                     <Link
                       href={l.href}
+                      prefetch={l.href === "/photo-credits" ? false : undefined}
                       className="opacity-70 transition-opacity hover:opacity-100"
                     >
                       {l.label}

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import PhotoTile from "@/components/common/PhotoTile";
-import { mediaImage } from "@/lib/images";
+import DestinationCard from "@/components/destinations/DestinationCard";
 import type { DestinationWithRelations } from "@/types/entities";
 
 interface FeaturedDestinationsProps {
@@ -31,15 +30,7 @@ export default function FeaturedDestinations({ destinations }: FeaturedDestinati
       </div>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {destinations.map((dest) => (
-          <PhotoTile
-            key={dest.id}
-            href={`/destinations/${dest.slug}`}
-            title={dest.name}
-            subtitle={dest.district?.name}
-            image={mediaImage(dest.thumbnail ?? dest.cover_image, dest.slug, 600, 800)}
-            badge="Featured"
-            tall
-          />
+          <DestinationCard key={dest.id} destination={dest} badge="Featured" tall />
         ))}
       </div>
     </section>

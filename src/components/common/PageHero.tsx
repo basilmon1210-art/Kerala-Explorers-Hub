@@ -13,20 +13,26 @@ interface PageHeroProps {
  * element on every page that uses it.
  */
 export default function PageHero({ title, subtitle, crumb, image }: PageHeroProps) {
+  const bundled = image.startsWith("/destination-photos/");
   return (
     <section className="relative flex h-64 items-center justify-center overflow-hidden bg-coffee text-center sm:h-72">
       <Image
         src={image}
+        unoptimized={bundled}
         alt=""
         fill
         priority
         sizes="100vw"
-        className="object-cover opacity-55"
+        className={bundled ? "object-cover" : "object-cover opacity-55"}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-coffee/70 via-coffee/40 to-coffee/85" />
+      <div
+        className={bundled
+          ? "absolute inset-0 bg-gradient-to-b from-deep-charcoal/35 via-deep-charcoal/65 to-deep-charcoal/60"
+          : "absolute inset-0 bg-gradient-to-b from-coffee/70 via-coffee/40 to-coffee/85"}
+      />
       <div className="relative px-4">
         {crumb && (
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sand/90">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/90">
             Home · {crumb}
           </p>
         )}

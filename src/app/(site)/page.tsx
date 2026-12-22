@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import PhotoTile from "@/components/common/PhotoTile";
+import DestinationCard from "@/components/destinations/DestinationCard";
 import ScrollReveal from "@/components/common/ScrollReveal";
 import SetupNotice from "@/components/common/SetupNotice";
 import LoadingSkeleton from "@/components/common/LoadingSkeleton";
 import FeaturedDestinations from "@/components/common/FeaturedDestinations";
 import PopularCategories from "@/components/common/PopularCategories";
 import DistrictHighlights from "@/components/common/DistrictHighlights";
-import { mediaImage, tileImage } from "@/lib/images";
+import { tileImage } from "@/lib/images";
 import { fetchDestinations, fetchFeaturedDestinations } from "@/services/destinationService";
 import { fetchCategories, fetchDistricts } from "@/services/taxonomyService";
 import { fetchFeaturedStories } from "@/services/storyService";
@@ -140,16 +140,7 @@ export default async function HomePage() {
               <LoadingSkeleton count={8} tall />
             ) : (
               trending.map((dest, i) => (
-                <PhotoTile
-                  key={dest.id}
-                  href={`/destinations/${dest.slug}`}
-                  title={dest.name}
-                  subtitle={dest.district?.name}
-                  image={mediaImage(dest.thumbnail ?? dest.cover_image, dest.slug, 600, 800)}
-                  badge={dest.rating > 0 ? `★ ${dest.rating.toFixed(1)}` : undefined}
-                  tall
-                  priority={i < 4}
-                />
+                <DestinationCard key={dest.id} destination={dest} tall priority={i < 4} />
               ))
             )}
           </div>
