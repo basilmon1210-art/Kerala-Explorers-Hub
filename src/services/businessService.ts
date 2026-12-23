@@ -1,4 +1,5 @@
-import { publicDb } from "@/lib/firebase/firestore";
+import { unstable_rethrow } from "next/navigation";
+import { FirestoreError, publicDb } from "@/lib/firebase/firestore";
 import { isFirebaseConfigured } from "@/lib/firebase/config";
 import {
   NEARBY_RADIUS_KM,
@@ -69,8 +70,44 @@ async function queryNearby(kind: BusinessKind, lat: number, lng: number, radiusK
   return selectNearby(center, batches.flat(), radiusKm);
 }
 
-/** Every range query below goes through the cached `publicDb`, so repeats cost no extra reads. */
-const cachedNearby = queryNearby;
+// A missing composite index must not prevent approved businesses from appearing.
+// Use the same cached, approval-gated projection across destinations while the
+// index is unavailable. Cursor pages avoid offsets and preserve the 5 km cutoff.
+const retryIndexAt = new Map<BusinessKind, number>();
+
+async function cachedNearby(kind: BusinessKind, lat: number, lng: number, radiusKm: number) {
+  if (Date.now() >= (retryIndexAt.get(kind) ?? 0)) {
+    try {
+      return await queryNearby(kind, lat, lng, radiusKm);
+    } catch (error) {
+      unstable_rethrow(error);
+      if (!(error instanceof FirestoreError && error.status === 400 &&
+        /requires an index|requires a composite index|index.*(?:building|not ready|cannot be used yet)/i.test(error.message))) {
+        throw error;
+      }
+      retryIndexAt.set(kind, Date.now() + 10 * 60_000);
+      console.warn("Nearby index unavailable", kind);
+    }
+  }
+
+  const rows: Row[] = [];
+  let cursor: string | undefined;
+  for (;;) {
+    const batch: Row[] = await publicDb.list<Row>(kind, {
+      where: [["approval_status", "==", "approved"]],
+      orderBy: [["__name__"]],
+      startAfter: cursor ? [cursor] : undefined,
+      limit: RANGE_QUERY_CAP,
+      select: FIELDS[kind],
+    });
+    rows.push(...batch);
+    if (batch.length < RANGE_QUERY_CAP) break;
+    const last = batch[batch.length - 1].id;
+    if (!last || last === cursor) throw new Error("Nearby cursor did not advance");
+    cursor = last;
+  }
+  return selectNearby({ latitude: lat, longitude: lng }, rows, radiusKm);
+}
 
 export async function fetchNearbyBusinesses<K extends BusinessKind>(
   kind: K,
