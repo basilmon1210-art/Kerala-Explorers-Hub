@@ -70,9 +70,9 @@ async function queryNearby(kind: BusinessKind, lat: number, lng: number, radiusK
   return selectNearby(center, batches.flat(), radiusKm);
 }
 
-// A missing composite index must not prevent approved businesses from appearing.
+// A rejected geohash query must not prevent approved businesses from appearing.
 // Use the same cached, approval-gated projection across destinations while the
-// index is unavailable. Cursor pages avoid offsets and preserve the 5 km cutoff.
+// range query is unavailable. Cursor pages avoid offsets and preserve the 5 km cutoff.
 const retryIndexAt = new Map<BusinessKind, number>();
 
 async function cachedNearby(kind: BusinessKind, lat: number, lng: number, radiusKm: number) {
@@ -81,12 +81,11 @@ async function cachedNearby(kind: BusinessKind, lat: number, lng: number, radius
       return await queryNearby(kind, lat, lng, radiusKm);
     } catch (error) {
       unstable_rethrow(error);
-      if (!(error instanceof FirestoreError && error.status === 400 &&
-        /requires an index|requires a composite index|index.*(?:building|not ready|cannot be used yet)/i.test(error.message))) {
-        throw error;
-      }
+      // Firestore uses 400 for both unsupported queries and missing indexes.
+      // Never depend on the provider's human-readable message or retry auth/quota errors.
+      if (!(error instanceof FirestoreError && error.status === 400)) throw error;
       retryIndexAt.set(kind, Date.now() + 10 * 60_000);
-      console.warn("Nearby index unavailable", kind);
+      console.warn("Nearby range query rejected", kind);
     }
   }
 
