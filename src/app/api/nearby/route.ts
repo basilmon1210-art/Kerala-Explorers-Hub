@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+import { FirestoreError } from "@/lib/firebase/firestore";
 import { NextResponse, type NextRequest } from "next/server";
 import { fetchDestinationLocation } from "@/services/destinationService";
 import { fetchNearbyBusinesses } from "@/services/businessService";
@@ -22,8 +24,17 @@ export async function GET(req: NextRequest) {
   }
 
   const center = { latitude: dest.latitude ?? undefined, longitude: dest.longitude ?? undefined };
-  const data = await fetchNearbyBusinesses(type, center, { page: Number.isFinite(page) ? page : 1 });
-  return NextResponse.json(data, {
-    headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
-  });
+  try {
+    const data = await fetchNearbyBusinesses(type, center, { page: Number.isSafeInteger(page) ? page : 1 });
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Nearby lookup failed", type, error instanceof FirestoreError ? error.status : "unavailable");
+    return NextResponse.json({ error: "Nearby listings unavailable" }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
 }

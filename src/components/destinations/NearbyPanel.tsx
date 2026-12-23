@@ -43,6 +43,7 @@ export default function NearbyPanel({
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(hasCoordinates);
+  const [failedPage, setFailedPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -61,6 +62,7 @@ export default function NearbyPanel({
         setPage(data.page);
         setHasMore(data.hasMore);
       } catch {
+        setFailedPage(next);
         setError("We couldn’t load nearby listings. Please try again.");
       } finally {
         setLoading(false);
@@ -74,6 +76,7 @@ export default function NearbyPanel({
   }, [hasCoordinates, load]);
 
   const copy = COPY[kind];
+  const mapQuery = encodeURIComponent(`${kind} near ${slug.replaceAll("-", " ")}, Kerala, India`);
 
   if (!hasCoordinates) {
     return (
@@ -97,7 +100,7 @@ export default function NearbyPanel({
       {error && (
         <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}{" "}
-          <button type="button" onClick={() => load(Math.max(1, page || 1))} className="font-semibold underline">
+          <button type="button" onClick={() => load(failedPage)} className="font-semibold underline">
             Retry
           </button>
         </div>
@@ -112,6 +115,19 @@ export default function NearbyPanel({
       )}
 
       {!loading && !error && items.length === 0 && <Notice icon={copy.icon}>{copy.empty}</Notice>}
+
+      {!loading && items.length === 0 && (
+        <div className="mt-4 text-center">
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold text-kerala-green hover:underline"
+          >
+            Search Google Maps for nearby {kind} ↗
+          </a>
+        </div>
+      )}
 
       {items.length > 0 && (
         <ul className="mt-5 space-y-4">

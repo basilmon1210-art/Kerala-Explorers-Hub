@@ -1,6 +1,7 @@
 // After cf:build and wrangler deploy --dry-run --outdir .open-next/check,
 // run: node --experimental-strip-types tests/worker-rendering.mjs
 // workerd handles requests to the actual Worker. No external services are reachable.
+import { geohashFor } from "../src/lib/geo/nearby.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
@@ -23,7 +24,21 @@ const relation = { district_id: "d", category_id: "c", updated_at: date, status:
 db.put("districts", "d", { name: "Test District", slug: "district", updated_at: date });
 db.put("categories", "c", { name: "Test Category", slug: "category", is_active: true, updated_at: date });
 db.put("subcategories", "sub", { name: "Test Subcategory", slug: "sub", category_id: "c" });
-db.put("destinations", "dest", { ...relation, subcategory_id: "sub", name: "Test Destination", slug: "destination" });
+const missingIndex = process.argv.includes("--missing-index");
+const center = { latitude: 8.73, longitude: 76.7 };
+for (const kind of ["restaurants", "hotels"]) {
+  for (const [id, offset, approval_status] of [
+    ["near", 0.001, "approved"], ["next", 0.01, "approved"],
+    ["far", 0.1, "approved"], ["pending", 0, "pending"],
+  ]) {
+    const latitude = center.latitude + offset;
+    db.put(kind, id, {
+      ...center, latitude, approval_status, name: id, email: "private@example.invalid",
+      geohash: geohashFor(latitude, center.longitude),
+    });
+  }
+}
+db.put("destinations", "dest", { ...relation, ...center, subcategory_id: "sub", name: "Test Destination", slug: "destination" });
 db.put("articles", "a", { ...relation, author_id: "author", title: "Test Story", slug: "story", content: "Story text" });
 db.put("articles", "draft", { ...relation, status: "draft", title: "Private draft", slug: "private-draft" });
 for (const uid of ["author", "staff", "member"]) {
@@ -151,7 +166,13 @@ const mf = new Miniflare(
       }
       if (hostname === "firestore.googleapis.com" && pathname.startsWith("/v1/projects/test/")) {
         const body = request.method === "GET" ? undefined : await request.text();
-        if (pathname.endsWith(":runQuery")) queries.push(JSON.parse(body).structuredQuery.from[0].collectionId);
+        if (pathname.endsWith(":runQuery")) {
+          const q = JSON.parse(body).structuredQuery;
+          queries.push(q.from[0].collectionId);
+          if (missingIndex && q.orderBy?.[0]?.field.fieldPath === "geohash") {
+            return Response.json({ error: { message: "The query requires an index." } }, { status: 400 });
+          }
+        }
         const res = await fetch(loopback + pathname, { method: request.method, body, redirect: "error" });
         return Response.json(await res.json(), { status: res.status });
       }
@@ -227,6 +248,16 @@ try {
   for (const col of ["districts", "categories", "subcategories"])
     assert.equal(queries.filter((c) => c === col).length, 1, col);
   console.log("Warm repeats added 0 queries. Public OAuth exchanges:", calls.oauth);
+  for (const kind of ["restaurants", "hotels"]) {
+    const path = `/api/nearby?destination=destination&type=${kind}`;
+    const { text } = await visit(path, 200);
+    const result = JSON.parse(text);
+    assert.deepEqual(result.items.map(item => item.id), ["near", "next"]);
+    assert.ok(result.items.every(item => item.distanceKm <= 5 && !("geohash" in item) && !("email" in item)));
+    const before = queries.length;
+    assert.deepEqual(JSON.parse((await visit(path + "&page=2", 200)).text).items, []);
+    assert.equal(queries.length, before, "nearby pagination should reuse cached reads");
+  }
   const anon = await visit("/admin", 307);
   assert.ok(anon.headers.get("location")?.includes("/login"));
   const crossOrigin = post({ idToken: await tokenFor("staff") });
@@ -309,6 +340,8 @@ try {
           "destinations",
           "destinationGallery",
           "destinationPhotos",
+          "hotels",
+          "restaurants",
         ].includes(JSON.parse(data).col),
       );
     }
