@@ -170,7 +170,7 @@ const mf = new Miniflare(
           const q = JSON.parse(body).structuredQuery;
           queries.push(q.from[0].collectionId);
           if (missingIndex && q.orderBy?.[0]?.field.fieldPath === "geohash") {
-            return Response.json({ error: { message: "The query requires an index." } }, { status: 400 });
+            return Response.json({ error: { message: q.from[0].collectionId === "hotels" ? "Bad Request" : "The query requires an index." } }, { status: 400 });
           }
         }
         const res = await fetch(loopback + pathname, { method: request.method, body, redirect: "error" });
