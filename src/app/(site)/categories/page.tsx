@@ -1,11 +1,11 @@
+import { categoryCovers } from "@/lib/category-covers";
 import type { Metadata } from "next";
 import PageHero from "@/components/common/PageHero";
 import PhotoTile from "@/components/common/PhotoTile";
-import LoadingSkeleton from "@/components/common/LoadingSkeleton";
 import EmptyState from "@/components/common/EmptyState";
 import { mediaImage, tileImage } from "@/lib/images";
 import { fetchCategories } from "@/services/taxonomyService";
-import { fetchDestinationCountsByCategory } from "@/services/destinationService";
+import { fetchDestinationCountsByCategory, fetchPublishedCards } from "@/services/destinationService";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +16,12 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const [categories, destinationCounts] = await Promise.all([
+  const [categories, destinationCounts, cards] = await Promise.all([
     fetchCategories(),
     fetchDestinationCountsByCategory(),
+    fetchPublishedCards(),
   ]);
+  const covers = categoryCovers(cards);
 
   return (
     <div>
@@ -47,7 +49,7 @@ export default async function CategoriesPage() {
                     ? `${destinationCounts[cat.id]} destinations`
                     : cat.description ?? undefined
                 }
-                image={mediaImage(cat.image, `category-${cat.slug}`, 640, 480)}
+                {...(covers.get(cat.id) ?? { image: mediaImage(cat.image, `category-${cat.slug}`, 640, 480) })}
               />
             ))}
           </div>

@@ -1,3 +1,5 @@
+import { fetchPublishedCards } from "@/services/destinationService";
+import { categoryCovers } from "@/lib/category-covers";
 import Link from "next/link";
 import PhotoTile from "@/components/common/PhotoTile";
 import { mediaImage } from "@/lib/images";
@@ -8,8 +10,9 @@ interface PopularCategoriesProps {
 }
 
 /** Popular categories section with destination counts. */
-export default function PopularCategories({ categories }: PopularCategoriesProps) {
+export default async function PopularCategories({ categories }: PopularCategoriesProps) {
   if (categories.length === 0) return null;
+  const covers = categoryCovers(await fetchPublishedCards());
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
@@ -36,7 +39,7 @@ export default function PopularCategories({ categories }: PopularCategoriesProps
             href={`/categories/${cat.slug}`}
             title={cat.name}
             subtitle={cat.description ?? undefined}
-            image={mediaImage(cat.image, `category-${cat.slug}`, 640, 480)}
+            {...(covers.get(cat.id) ?? { image: mediaImage(cat.image, `category-${cat.slug}`, 640, 480) })}
           />
         ))}
       </div>
