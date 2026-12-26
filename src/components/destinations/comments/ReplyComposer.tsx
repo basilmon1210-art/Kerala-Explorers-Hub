@@ -53,7 +53,7 @@ export default function ReplyComposer({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-3 rounded-2xl bg-sand-light/40 p-3 border border-sand-light">
+    <form onSubmit={handleSubmit} className="mt-3 rounded-2xl bg-card-beige shadow-card p-3">
       <div className="flex items-center justify-between text-xs font-semibold text-kerala-green mb-2">
         <span>Replying to <span className="underline">@{parentAuthorName}</span></span>
         <button

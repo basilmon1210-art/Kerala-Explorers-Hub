@@ -274,7 +274,7 @@ function Session({ uid, startWith }: { uid: string; startWith?: string }) {
   if (ready === "loading") return <p className="py-16 text-center text-sm text-ink-soft">Loading…</p>;
   if (ready === "signed-out")
     return (
-      <p className="mx-auto max-w-md rounded-2xl bg-sand-light/50 p-6 text-center text-sm text-ink-soft">
+      <p className="mx-auto max-w-md rounded-2xl bg-card-beige shadow-card p-6 text-center text-sm text-ink-soft">
         Please{" "}
         <a href={`/login?next=${encodeURIComponent("/messages")}`} className="font-semibold text-spice">
           sign in again
@@ -284,7 +284,7 @@ function Session({ uid, startWith }: { uid: string; startWith?: string }) {
     );
 
   return (
-    <div className="grid h-[calc(100dvh-9rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-muted-border bg-white md:grid-cols-[20rem_1fr]">
+    <div className="grid h-[calc(100dvh-9rem)] min-h-[28rem] overflow-hidden rounded-2xl bg-card-beige shadow-card md:grid-cols-[20rem_1fr]">
       <aside className={`${selected ? "hidden md:flex" : "flex"} flex-col overflow-y-auto border-muted-border md:border-r`}>
         <h2 className="border-b border-muted-border px-4 py-3 font-display text-lg font-semibold text-kerala-green">
           Messages

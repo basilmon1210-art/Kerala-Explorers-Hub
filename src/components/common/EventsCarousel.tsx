@@ -151,7 +151,7 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
   }, [canScroll, reduce, playing]);
 
   const autoplaying = canScroll && !reduce && playing;
-  const btn = "grid h-10 w-10 place-items-center rounded-full border border-muted-border bg-white text-ink transition-colors hover:bg-sand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-kerala-green";
+  const btn = "grid h-10 w-10 place-items-center rounded-full bg-card-beige text-ink transition-colors hover:bg-sand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-kerala-green";
 
   return (
     <section
@@ -182,7 +182,7 @@ export default function EventsCarousel({ events, heading, subheading, emptyText 
       </div>
 
       {n === 0 ? (
-        <p className="mt-6 rounded-3xl border border-dashed border-muted-border bg-sand-light/40 px-6 py-12 text-center text-sm text-ink-soft">{emptyText}</p>
+        <p className="mt-6 rounded-3xl bg-card-beige shadow-card px-6 py-12 text-center text-sm text-ink-soft">{emptyText}</p>
       ) : (
         <>
           <ul

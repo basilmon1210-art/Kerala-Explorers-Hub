@@ -54,7 +54,7 @@ export default function CommentComposer({
   const initialLetter = user?.full_name?.charAt(0) || user?.email?.charAt(0) || "U";
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 rounded-2xl bg-white p-4 shadow-sm border border-sand-light">
+    <form onSubmit={handleSubmit} className="mb-6 rounded-2xl bg-card-beige shadow-card p-4">
       <div className="flex gap-3">
         {/* User avatar */}
         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sand-light text-kerala-green font-bold text-sm">

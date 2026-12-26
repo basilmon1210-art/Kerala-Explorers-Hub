@@ -185,7 +185,7 @@ function StoryCard({ story }: { story: ArticleWithRelations }) {
   return (
     <Link
       href={`/stories/${story.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all hover:shadow-lg"
+      className="group flex flex-col overflow-hidden rounded-2xl bg-card-beige shadow-card transition-all hover:shadow-card-hover"
     >
       {/* Cover Image */}
       <div className="relative aspect-[16/10] overflow-hidden bg-sand-light">

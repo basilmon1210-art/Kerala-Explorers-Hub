@@ -36,7 +36,7 @@ export default function PhotoTile({
   return (
     <Link
       href={href}
-      className={`card-lift tile-zoom group relative block overflow-hidden rounded-3xl bg-coffee ${
+      className={`card-lift tile-zoom group relative block overflow-hidden rounded-3xl bg-card-beige ${
         tall ? "aspect-[3/4]" : bundled ? "w-full aspect-[4/3] min-h-44" : "aspect-[4/3]"
       }`}
     >

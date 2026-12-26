@@ -98,7 +98,7 @@ export default function NearbyPanel({
       </div>
 
       {error && (
-        <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-4 rounded-2xl bg-red-50 p-4 text-sm text-red-700">
           {error}{" "}
           <button type="button" onClick={() => load(failedPage)} className="font-semibold underline">
             Retry
@@ -155,7 +155,7 @@ export default function NearbyPanel({
 
 function Notice({ icon, children }: { icon: string; children: React.ReactNode }) {
   return (
-    <div className="mt-5 rounded-2xl bg-sand-light/50 px-6 py-10 text-center">
+    <div className="mt-5 rounded-2xl bg-card-beige shadow-card px-6 py-10 text-center">
       <p aria-hidden className="text-3xl">{icon}</p>
       <p className="mx-auto mt-3 max-w-md text-sm text-ink-soft">{children}</p>
     </div>
@@ -219,7 +219,7 @@ function Contact({ phone, website }: { phone: string | null; website: string | n
   );
 }
 
-const shell = "flex flex-col overflow-hidden rounded-2xl border border-muted-border bg-white shadow-sm transition-shadow hover:shadow-md md:flex-row";
+const shell = "flex flex-col overflow-hidden rounded-2xl bg-card-beige shadow-card transition-shadow hover:shadow-card-hover md:flex-row";
 
 function HotelCard({ h }: { h: NearbyListing<Hotel> }) {
   return (

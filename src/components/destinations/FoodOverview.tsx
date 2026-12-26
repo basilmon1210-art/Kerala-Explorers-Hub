@@ -44,7 +44,7 @@ export default function FoodOverview({
           {recipe && <p className="mt-2 text-sm">{recipe.yield} · {recipe.time}</p>}
           <div className="mt-7 grid items-start gap-8 md:grid-cols-[2fr_3fr]">
             {ingredients.length > 0 && (
-              <aside className="rounded-2xl bg-surface-light p-6">
+              <aside className="rounded-2xl bg-card-beige shadow-card p-6">
                 <h3 className={h2}>Ingredients</h3>
                 <ul className="mt-3 divide-y divide-muted-border">
                   {ingredients.map((item, i) => <li key={i} className="py-3 text-sm leading-relaxed">{item}</li>)}

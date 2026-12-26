@@ -18,7 +18,7 @@ export default function EmptyState({
   return (
     <div
       role="status"
-      className="animate-fade-in rounded-2xl border border-dashed border-sand bg-sand-light/40 p-8 text-center sm:p-12"
+      className="animate-fade-in rounded-2xl bg-card-beige shadow-card p-8 text-center sm:p-12"
     >
       <h3 className="font-display text-lg font-semibold text-kerala-green">{title}</h3>
       {message && <p className="mt-2 text-sm text-ink-soft">{message}</p>}

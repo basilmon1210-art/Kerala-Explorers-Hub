@@ -128,7 +128,7 @@ export default async function ModeratorPage() {
           ) : (
             <div className="grid grid-cols-3 gap-3">
               {pendingPhotos.map((p) => (
-                <div key={p.id} className="overflow-hidden rounded-2xl border border-white/10">
+                <div key={p.id} className="overflow-hidden rounded-2xl">
                   {/* Streamed from the contributor's own Drive for staff only; never stored. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/admin/photos/${p.id}/preview`} alt={p.caption ?? ""} loading="lazy" className="h-28 w-full object-cover" />

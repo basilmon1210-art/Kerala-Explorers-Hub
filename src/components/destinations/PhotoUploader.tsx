@@ -15,7 +15,7 @@ type Status = {
 const MAX = 5 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const btn = "rounded-full bg-kerala-green px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-kerala-green/90 disabled:opacity-60";
-const note = "rounded-2xl bg-sand-light/60 p-5 text-sm leading-relaxed text-ink-soft";
+const note = "rounded-2xl bg-card-beige shadow-card p-5 text-sm leading-relaxed text-ink-soft";
 
 const FLASH: Record<string, { ok: boolean; text: string }> = {
   connected: { ok: true, text: "Google Drive connected. Choose a photo to upload." },
@@ -98,7 +98,7 @@ export default function PhotoUploader({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-muted-border bg-white p-5">
+    <div className="rounded-2xl bg-card-beige shadow-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display text-lg font-bold text-kerala-green">Share your photo</h3>

@@ -35,8 +35,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       <p className="mt-3"><UserBadges badges={badges} max={6} /></p>
       {profile.bio && <p className="mt-4 text-sm leading-relaxed text-ink-soft">{profile.bio}</p>}
       <dl className="mt-8 grid grid-cols-2 gap-4 text-sm">
-        <div className="rounded-2xl bg-sand-light/60 p-5"><dt className="text-ink-soft">Published stories</dt><dd className="mt-1 font-display text-2xl font-bold text-kerala-green">{stories}</dd></div>
-        <div className="rounded-2xl bg-sand-light/60 p-5"><dt className="text-ink-soft">Approved photos</dt><dd className="mt-1 font-display text-2xl font-bold text-kerala-green">{photos}</dd></div>
+        <div className="rounded-2xl bg-card-beige shadow-card p-5"><dt className="text-ink-soft">Published stories</dt><dd className="mt-1 font-display text-2xl font-bold text-kerala-green">{stories}</dd></div>
+        <div className="rounded-2xl bg-card-beige shadow-card p-5"><dt className="text-ink-soft">Approved photos</dt><dd className="mt-1 font-display text-2xl font-bold text-kerala-green">{photos}</dd></div>
       </dl>
     </div>
   );

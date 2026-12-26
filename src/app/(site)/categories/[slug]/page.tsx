@@ -219,7 +219,7 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
         </div>
 
         {/* Suggestion Form */}
-        <section className="mt-16 rounded-2xl border border-sand-light/30 bg-sand-light/20 p-6">
+        <section className="mt-16 rounded-2xl bg-card-beige shadow-card p-6">
           <h2 className="font-display text-xl font-bold text-kerala-green">Suggest an addition</h2>
           <p className="mt-2 text-sm text-ink-soft">
             What else should we include in {category.name}?

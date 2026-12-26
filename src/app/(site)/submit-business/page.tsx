@@ -20,7 +20,7 @@ export default async function SubmitBusinessPage() {
       {user ? (
         <SubmitBusinessForm />
       ) : (
-        <p className="mt-8 rounded-2xl bg-sand-light/50 p-6 text-sm text-ink-soft">
+        <p className="mt-8 rounded-2xl bg-card-beige shadow-card p-6 text-sm text-ink-soft">
           Please{" "}
           <Link href="/login?next=/submit-business" className="font-semibold text-spice">
             sign in

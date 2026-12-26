@@ -165,7 +165,7 @@ export default async function HomePage() {
       {/* Seasonal Recommendations */}
       <ScrollReveal>
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-kerala-green via-violet to-coffee p-8 text-center">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-kerala-green-dark to-deep-charcoal p-8 text-center">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               Plan Your Perfect Trip
             </h2>
@@ -173,22 +173,22 @@ export default async function HomePage() {
               Kerala is beautiful year-round. Discover the best time to visit based on your interests.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="glass rounded-2xl p-4 transition-transform hover:-translate-y-1">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 transition-transform hover:-translate-y-1">
                 <p className="text-lg font-bold text-white">Winter</p>
                 <p className="mt-1 text-xs text-white/70">Oct - Feb</p>
                 <p className="mt-2 text-xs text-white/60">Beaches & Backwaters</p>
               </div>
-              <div className="glass rounded-2xl p-4 transition-transform hover:-translate-y-1">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 transition-transform hover:-translate-y-1">
                 <p className="text-lg font-bold text-white">Summer</p>
                 <p className="mt-1 text-xs text-white/70">Mar - May</p>
                 <p className="mt-2 text-xs text-white/60">Hill Stations</p>
               </div>
-              <div className="glass rounded-2xl p-4 transition-transform hover:-translate-y-1">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 transition-transform hover:-translate-y-1">
                 <p className="text-lg font-bold text-white">Monsoon</p>
                 <p className="mt-1 text-xs text-white/70">Jun - Sep</p>
                 <p className="mt-2 text-xs text-white/60">Green Landscapes</p>
               </div>
-              <div className="glass rounded-2xl p-4 transition-transform hover:-translate-y-1">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 transition-transform hover:-translate-y-1">
                 <p className="text-lg font-bold text-white">Festivals</p>
                 <p className="mt-1 text-xs text-white/70">Aug - Jan</p>
                 <p className="mt-2 text-xs text-white/60">Cultural Events</p>

@@ -33,7 +33,7 @@ export function FolderCard({ href, icon, image, title, description, chips, muted
   href: string; icon?: string | null; image?: string | null; title: string; description?: string | null; chips: string[]; muted?: boolean; children?: React.ReactNode;
 }) {
   return (
-    <div className={`flex flex-col rounded-2xl border border-white/5 bg-[#252525] transition-colors hover:border-purple-400/30 ${muted ? "opacity-60" : ""}`}>
+    <div className={`flex flex-col rounded-2xl bg-[#252525] transition-colors ${muted ? "opacity-60" : ""}`}>
       <Link href={href} className="group flex-1 p-4 outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60 rounded-t-2xl">
         <div className="flex items-start gap-3">
           <div className="relative grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-lg rounded-tl-none bg-purple-500/15 text-2xl before:absolute before:-top-1 before:left-0 before:h-1.5 before:w-6 before:rounded-t before:bg-purple-500/30">
@@ -61,7 +61,7 @@ export function FolderCard({ href, icon, image, title, description, chips, muted
 /** The big "+" tile. Opens the creation form in place (native <details>: no JS, keyboard accessible). */
 export function AddTile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-2xl border-2 border-dashed border-white/10 open:col-span-full open:border-purple-400/40 open:bg-[#252525] open:p-5">
+    <details className="group rounded-2xl bg-white/5 open:col-span-full open:bg-[#252525] open:p-5">
       <summary className="flex min-h-[7.5rem] cursor-pointer list-none flex-col items-center justify-center gap-1 rounded-2xl text-white/50 transition-colors hover:text-white group-open:min-h-0 group-open:flex-row group-open:justify-start group-open:gap-2 group-open:pb-4 group-open:text-white [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="text-3xl leading-none group-open:text-xl">＋</span>
         <span className="text-sm font-medium">{label}</span>
