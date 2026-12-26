@@ -75,7 +75,7 @@ export default function DestinationTabs({
         role="tablist"
         aria-label="Destination sections"
         onKeyDown={onKeyDown}
-        className="sticky top-16 z-30 -mx-4 flex gap-1 overflow-x-auto border-b border-muted-border bg-coconut-white px-4 sm:mx-0 sm:px-0"
+        className="sticky top-16 z-30 -mx-4 grid grid-cols-2 gap-x-1 min-[420px]:grid-cols-[auto_auto_auto_auto] sm:flex border-b border-muted-border bg-coconut-white px-4 sm:mx-0 sm:px-0"
       >
         {TABS.map((t) => {
           const selected = active === t.id;
@@ -91,7 +91,7 @@ export default function DestinationTabs({
               aria-controls={`panel-${t.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => select(t.id)}
-              className={`-mb-px shrink-0 border-b-2 px-5 py-3 font-display text-sm font-semibold transition-colors sm:text-base ${
+              className={`border-b-2 px-1 py-3 font-display text-sm sm:px-5 font-semibold transition-colors sm:text-base ${
                 selected
                   ? "border-kerala-green text-kerala-green"
                   : "border-transparent text-text-muted hover:text-kerala-green"

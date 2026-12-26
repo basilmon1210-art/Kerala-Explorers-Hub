@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import PageHero from "@/components/common/PageHero";
 import DestinationCard from "@/components/destinations/DestinationCard";
 import EmptyState from "@/components/common/EmptyState";
-import LoadingSkeleton from "@/components/common/LoadingSkeleton";
+import { categoryCovers } from "@/lib/category-covers";
 import SuggestionForm from "@/components/common/SuggestionForm";
 import { mediaImage } from "@/lib/images";
 import { fetchDestinations, fetchFeaturedDestinations } from "@/services/destinationService";
@@ -38,7 +38,10 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
   ]);
 
   const activeSub = subcategories.find((s) => s.slug === activeSubSlug);
-  const activeDistrict = allDistricts.find((d) => d.slug === activeDistrictSlug);
+  const food = category.slug === "culinary";
+  const label = food ? "recipes" : category.slug === "arts-culture" ? "cultural guides" : "destinations";
+  const culture = category.slug === "arts-culture";
+  const activeDistrict = food ? undefined : allDistricts.find((d) => d.slug === activeDistrictSlug);
 
   // Sort destinations based on query param
   let destinations = await fetchDestinations({
@@ -66,15 +69,16 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
       <PageHero
         crumb={`Discover · ${category.name}`}
         title={category.name}
-        subtitle={category.description ?? undefined}
-        image={mediaImage(category.image, `category-${category.slug}`, 1600, 600)}
+        subtitle={food ? "Cook Kerala favourites with measured ingredients and step-by-step recipes" :
+          culture ? "Explore Kerala’s performing arts, craft traditions and heritage" : category.description ?? undefined}
+        image={((food || culture) && categoryCovers(destinations).get(category.id)?.image) || mediaImage(category.image, `category-${category.slug}`, 1600, 600)}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         {/* Quick stats */}
         <div className="mb-6 flex flex-wrap gap-4">
           <span className="inline-flex items-center rounded-full bg-sand-light px-4 py-1.5 text-sm text-kerala-green">
-            <strong className="mr-1">{destinations.length}</strong> destinations
+            <strong className="mr-1">{destinations.length}</strong> {label}
           </span>
           {categoryFeatured.length > 0 && (
             <span className="inline-flex items-center rounded-full bg-spice/10 px-4 py-1.5 text-sm text-spice">
@@ -127,7 +131,7 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
         )}
 
         {/* District filter */}
-        <div className="mb-6 flex flex-wrap gap-2">
+        {!food && <div className="mb-6 flex flex-wrap gap-2">
           <Link
             href={`/categories/${category.slug}${activeSub ? `?sub=${activeSub.slug}` : ""}`}
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -151,7 +155,7 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
               {district.name}
             </Link>
           ))}
-        </div>
+        </div>}
 
         {/* Sort options */}
         <div className="mb-6 flex items-center gap-2">
@@ -203,7 +207,7 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
           {destinations.length === 0 ? (
             <EmptyState
               title="Nothing here yet"
-              message="Destinations for this filter are coming soon."
+              message="Entries for this filter are coming soon."
             />
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -216,13 +220,14 @@ export default async function CategoryDetailPage({ params, searchParams }: PageP
 
         {/* Suggestion Form */}
         <section className="mt-16 rounded-2xl border border-sand-light/30 bg-sand-light/20 p-6">
-          <h2 className="font-display text-xl font-bold text-kerala-green">Suggest New Destinations</h2>
+          <h2 className="font-display text-xl font-bold text-kerala-green">Suggest an addition</h2>
           <p className="mt-2 text-sm text-ink-soft">
-            Know a great destination that belongs in this category? Submit a suggestion to help us grow our database.
+            What else should we include in {category.name}?
           </p>
           <div className="mt-4">
             <SuggestionForm
               suggestionType="destination"
+              actionLabel={food ? "Suggest a recipe" : culture ? "Suggest a cultural guide" : undefined}
               entityId={category.id}
               entityType="category"
             />

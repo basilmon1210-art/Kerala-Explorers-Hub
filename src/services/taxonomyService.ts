@@ -105,5 +105,5 @@ export async function fetchCategoriesInDistrict(districtId: string): Promise<Cat
   const { fetchPublishedCards } = await import("@/services/destinationService");
   const [cards, categories] = await Promise.all([fetchPublishedCards(), allCategories()]);
   const ids = new Set(cards.filter((d) => d.district_id === districtId).map((d) => d.category_id));
-  return categories.filter((c) => ids.has(c.id));
+  return categories.filter((c) => c.slug !== "culinary" && ids.has(c.id));
 }
