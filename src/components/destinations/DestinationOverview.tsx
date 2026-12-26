@@ -2,7 +2,7 @@ import DestinationGallery from "@/components/destinations/DestinationGallery";
 import { directionsUrl, resolveEntryFee } from "@/lib/destinations/entryFee";
 import type { DestinationGalleryItem, DestinationWithRelations } from "@/types/entities";
 
-const card = "rounded-2xl bg-sand-light/60 p-5";
+const card = "rounded-2xl bg-card-beige shadow-card p-5";
 const cardTitle = "text-sm font-bold uppercase tracking-wide text-kerala-green";
 const h2 = "font-display text-xl font-bold text-kerala-green";
 
@@ -88,7 +88,7 @@ export default function DestinationOverview({
           <h2 id="todo-heading" className={h2}>Things to Do</h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {thingsToDo.map((t) => (
-              <li key={t} className="flex gap-3 rounded-xl bg-sand-light/40 px-4 py-3 text-ink">
+              <li key={t} className="flex gap-3 rounded-xl bg-card-beige px-4 py-3 text-ink">
                 <span aria-hidden className="text-spice">✦</span>
                 {t}
               </li>
@@ -144,7 +144,7 @@ export default function DestinationOverview({
         </div>
 
         {mapSrc && (
-          <div className="mt-4 overflow-hidden rounded-2xl border border-muted-border">
+          <div className="mt-4 overflow-hidden rounded-2xl bg-card-beige shadow-card">
             <iframe
               title={`Map of ${dest.name}`}
               src={mapSrc}

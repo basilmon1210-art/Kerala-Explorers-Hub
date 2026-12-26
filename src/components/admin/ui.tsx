@@ -9,7 +9,7 @@ export function GlassCard({
 }) {
   return (
     <div
-      className={`rounded-xl border border-white/5 bg-[#252525] p-5 shadow-lg ${className}`}
+      className={`rounded-xl bg-[#252525] p-5 shadow-lg ${className}`}
     >
       {children}
     </div>

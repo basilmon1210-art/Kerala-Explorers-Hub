@@ -104,16 +104,16 @@ export default async function AdminDashboardPage() {
         <GlassCard>
           <h2 className="font-display text-lg font-semibold">Quick Actions</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <Link href="/admin/destinations/new" className="rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+            <Link href="/admin/destinations/new" className="rounded-2xl bg-white/5 p-4 transition-colors hover:bg-white/10">
               ＋ New Destination
             </Link>
-            <Link href="/admin/photos" className="rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+            <Link href="/admin/photos" className="rounded-2xl bg-white/5 p-4 transition-colors hover:bg-white/10">
               🖼 Review Photos ({pendingPhotos})
             </Link>
-            <Link href="/admin/articles" className="rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+            <Link href="/admin/articles" className="rounded-2xl bg-white/5 p-4 transition-colors hover:bg-white/10">
               📝 Review Articles ({pendingArticles})
             </Link>
-            <Link href="/admin/requests" className="rounded-2xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+            <Link href="/admin/requests" className="rounded-2xl bg-white/5 p-4 transition-colors hover:bg-white/10">
               📥 Requests ({pendingRequests})
             </Link>
           </div>

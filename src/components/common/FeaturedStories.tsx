@@ -25,8 +25,8 @@ export default function FeaturedStories({ stories, heading, subheading }: { stor
           const label = [s.district?.name, s.category?.name].filter(Boolean).join(" · ");
           return (
             <li key={s.id} className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[23.5%]">
-              <Link href={`/stories/${s.slug}`} className="card-lift group block">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-coffee">
+              <Link href={`/stories/${s.slug}`} className="card-lift group block rounded-3xl bg-card-beige pb-4">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-card-beige">
                   <Image
                     src={mediaImage(s.featured_image, s.slug, 480, 600)}
                     alt=""
@@ -38,8 +38,8 @@ export default function FeaturedStories({ stories, heading, subheading }: { stor
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                   {label && <span className="glass absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold text-white">{label}</span>}
                 </div>
-                <h3 className="mt-3 line-clamp-2 font-display text-base font-extrabold leading-snug text-ink group-hover:text-kerala-green">{s.title}</h3>
-                <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft">
+                <h3 className="mt-3 px-4 line-clamp-2 font-display text-base font-extrabold leading-snug text-ink group-hover:text-kerala-green">{s.title}</h3>
+                <p className="mt-2 px-4 flex items-center gap-2 text-xs text-ink-soft">
                   {s.author?.avatar_url ? (
                     <Image src={s.author.avatar_url} alt="" width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
                   ) : (

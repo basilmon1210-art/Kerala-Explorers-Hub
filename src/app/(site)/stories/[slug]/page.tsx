@@ -198,7 +198,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
             <StoryContent story={story} />
             
             {/* End Author Section */}
-            <div className="mt-16 rounded-2xl bg-white p-6 shadow-sm">
+            <div className="mt-16 rounded-2xl bg-card-beige shadow-card p-6">
               <div className="flex items-center gap-4">
                 {story.author?.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -234,7 +234,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
           {/* Sidebar */}
           <aside className="hidden lg:block">
             {/* Share Buttons */}
-            <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="rounded-2xl bg-card-beige shadow-card p-6">
               <h3 className="font-display text-lg font-semibold text-ink">
                 Share this story
               </h3>
@@ -265,7 +265,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
 
             {/* Tags */}
             {story.tags && story.tags.length > 0 && (
-              <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="mt-6 rounded-2xl bg-card-beige shadow-card p-6">
                 <h3 className="font-display text-lg font-semibold text-ink">
                   Tags
                 </h3>
@@ -285,7 +285,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
 
             {/* Related Stories */}
             {relatedStories.length > 0 && (
-              <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="mt-6 rounded-2xl bg-card-beige shadow-card p-6">
                 <h3 className="font-display text-lg font-semibold text-ink">
                   Related Stories
                 </h3>

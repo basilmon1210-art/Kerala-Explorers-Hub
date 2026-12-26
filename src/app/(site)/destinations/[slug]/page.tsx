@@ -173,7 +173,7 @@ export default async function DestinationDetailPage({ params }: PageProps) {
         )}
 
         {/* Suggestion Form */}
-        <section className="mt-10 rounded-2xl border border-sand-light/30 bg-sand-light/20 p-6">
+        <section className="mt-10 rounded-2xl bg-card-beige shadow-card p-6">
           <h2 className="font-display text-xl font-bold text-kerala-green">
             Suggest Improvements
           </h2>

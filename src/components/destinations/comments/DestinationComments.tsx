@@ -125,7 +125,7 @@ export default function DestinationComments({ destinationId }: DestinationCommen
       {/* Auth Prompt Modal */}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-coffee/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-sand-light text-center">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sand-light text-kerala-green">
               🔒
             </div>
@@ -209,7 +209,7 @@ export default function DestinationComments({ destinationId }: DestinationCommen
           ))}
         </div>
       ) : loadError ? (
-        <div className="my-8 rounded-2xl border border-dashed border-spice/40 bg-spice/5 p-8 text-center">
+        <div className="my-8 rounded-2xl bg-card-beige shadow-card p-8 text-center">
           <p className="font-display text-base font-semibold text-spice-dark">
             Couldn&apos;t load comments
           </p>

@@ -49,7 +49,7 @@ export default function PhotosPanel({ slug }: { slug: string }) {
       <PhotoUploader slug={slug} />
 
       {error && (
-        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
           We couldn’t load photos. <button type="button" className="font-semibold underline" onClick={() => load(1)}>Retry</button>
         </div>
       )}
@@ -59,7 +59,7 @@ export default function PhotosPanel({ slug }: { slug: string }) {
         </div>
       )}
       {!loading && !error && visible.length === 0 && (
-        <div className="rounded-2xl bg-sand-light/50 px-6 py-10 text-center">
+        <div className="rounded-2xl bg-card-beige shadow-card px-6 py-10 text-center">
           <p aria-hidden className="text-3xl">📷</p>
           <p className="mx-auto mt-3 max-w-md text-sm text-ink-soft">No community photos yet. Be the first to share one!</p>
         </div>
@@ -68,7 +68,7 @@ export default function PhotosPanel({ slug }: { slug: string }) {
       {visible.length > 0 && (
         <ul className="columns-2 gap-4 md:columns-3">
           {visible.map((p) => (
-            <li key={p.id} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-muted-border bg-white shadow-sm">
+            <li key={p.id} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl bg-card-beige shadow-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={driveThumbUrl(p.drive_file_id, 800)}

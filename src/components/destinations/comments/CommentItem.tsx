@@ -174,7 +174,7 @@ export default function CommentItem({
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-coffee/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-sand-light">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
             <h4 className="font-display text-base font-bold text-kerala-green">Delete Comment?</h4>
             <p className="mt-2 text-xs text-ink-soft">
               {isReply

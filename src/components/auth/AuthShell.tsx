@@ -8,7 +8,7 @@ interface AuthShellProps {
 export default function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-coffee px-4">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl">
+      <div className="w-full max-w-md rounded-3xl bg-white/5 p-8 shadow-2xl backdrop-blur-xl">
         <p className="text-center font-display text-sm text-sand/80">
           Kerala Explorer Hub
         </p>

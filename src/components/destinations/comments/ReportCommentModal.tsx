@@ -90,7 +90,7 @@ export default function ReportCommentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-coffee/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl transition-all border border-sand-light">
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl transition-all">
         <div className="flex items-center justify-between border-b border-sand-light pb-4">
           <div className="flex items-center gap-2">
             <svg

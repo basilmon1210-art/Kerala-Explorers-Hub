@@ -8,7 +8,7 @@ export default function SetupNotice() {
   if (isFirebaseConfigured) return null;
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <div className="rounded-3xl border border-spice/30 bg-sand-light/50 p-8 text-center">
+      <div className="rounded-3xl bg-card-beige shadow-card p-8 text-center">
         <h2 className="font-display text-xl font-semibold text-kerala-green">
           Connect your Firebase project
         </h2>

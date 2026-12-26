@@ -90,7 +90,7 @@ export default function SuggestionForm({
           {actionLabel ?? `Suggest ${getTypeLabel(suggestionType)}`}
         </button>
       ) : (
-        <div className="rounded-xl border border-ink/10 bg-white p-4 shadow-sm">
+        <div className="rounded-xl bg-card-beige p-4 shadow-card">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-semibold text-ink">
               {actionLabel ?? `Suggest ${getTypeLabel(suggestionType)}`}

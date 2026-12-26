@@ -195,7 +195,7 @@ export default async function DistrictDetailPage({ params, searchParams }: PageP
         </div>
 
         {/* Suggestion Form */}
-        <section className="mt-16 rounded-2xl border border-sand-light/30 bg-sand-light/20 p-6">
+        <section className="mt-16 rounded-2xl bg-card-beige shadow-card p-6">
           <h2 className="font-display text-xl font-bold text-kerala-green">Suggest New Destinations</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Know a great destination in {district.name}? Submit a suggestion to help us grow our database.

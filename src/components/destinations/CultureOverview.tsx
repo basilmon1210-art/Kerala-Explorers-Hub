@@ -37,7 +37,7 @@ export default function CultureOverview({ dest, gallery }: {
         <p className="mt-3 text-lg leading-relaxed">{introduction}</p>
       </section>
       {tradition && (
-        <section className="max-w-3xl rounded-2xl bg-surface-light p-6">
+        <section className="max-w-3xl rounded-2xl bg-card-beige shadow-card p-6">
           <h2 className="font-display text-xl text-kerala-green-dark">What to notice</h2>
           <p className="mt-2 leading-relaxed">{tradition[2]}</p>
         </section>

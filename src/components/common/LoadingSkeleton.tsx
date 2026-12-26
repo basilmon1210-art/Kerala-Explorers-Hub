@@ -40,7 +40,7 @@ export default function LoadingSkeleton({
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-24 rounded-2xl bg-sand-light/50 p-5" />
+            <div key={i} className="h-24 rounded-2xl bg-card-beige shadow-card p-5" />
           ))}
         </div>
       </div>
@@ -56,7 +56,7 @@ export default function LoadingSkeleton({
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className={`animate-pulse rounded-2xl bg-sand-light/60 ${
+          className={`animate-pulse rounded-2xl bg-card-beige shadow-card ${
             tall ? "aspect-[3/4]" : "aspect-[4/3]"
           }`}
         />

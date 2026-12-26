@@ -42,7 +42,7 @@ export default function DestinationFilterBar({
   const activeCategoryName = categories.find((c) => c.slug === activeCategory)?.name;
 
   return (
-    <div className="mb-8 rounded-2xl bg-white p-4 shadow-sm border border-sand-light sm:p-6">
+    <div className="mb-8 rounded-2xl bg-card-beige shadow-card p-4 sm:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         {/* Counter */}
         <div>

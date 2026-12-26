@@ -20,7 +20,7 @@ export default function CommentList({
 }: CommentListProps) {
   if (comments.length === 0) {
     return (
-      <div className="my-8 rounded-2xl bg-sand-light/30 p-8 text-center border border-dashed border-sand-light">
+      <div className="my-8 rounded-2xl bg-card-beige shadow-card p-8 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sand-light text-kerala-green">
           💬
         </div>
