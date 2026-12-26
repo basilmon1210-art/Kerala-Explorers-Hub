@@ -1,3 +1,4 @@
+import { dishName, guideKind } from "@/lib/destinations/guide";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { publicDb, type Doc } from "@/lib/firebase/firestore";
@@ -46,6 +47,7 @@ async function withRelations(rows: Array<Doc<Partial<Destination>>>): Promise<De
     const district = d.district_id ? tax.districts.get(d.district_id) : undefined;
     const category = d.category_id ? tax.categories.get(d.category_id) : undefined;
     const sub = d.subcategory_id ? tax.subcategories.get(d.subcategory_id) : undefined;
+    const food = guideKind({ slug: d.slug ?? "", content_type: d.content_type, category }) === "food";
     return {
       // Defaults keep list-card projections type-complete.
       description: null, history: null, tips: [], tags: [], things_to_do: [], ingredients: [],
@@ -55,9 +57,10 @@ async function withRelations(rows: Array<Doc<Partial<Destination>>>): Promise<De
       short_description: null, thumbnail: null, cover_image: null, subcategory_id: null,
       sub_subcategory_id: null, latitude: null, longitude: null,
       rating: 0, review_count: 0, view_count: 0, featured: false, verified: false,
-      content_type: "destination" as const,
       ...d,
-      district: district ? { id: district.id, name: district.name, slug: district.slug } : null,
+      name: dishName(d.slug ?? "") ?? d.name,
+      content_type: food ? "food" : "destination",
+      district: !food && district ? { id: district.id, name: district.name, slug: district.slug } : null,
       category: category ? { id: category.id, name: category.name, slug: category.slug, icon: category.icon } : null,
       subcategory: sub ? { id: sub.id, name: sub.name, slug: sub.slug } : null,
     } as DestinationWithRelations;
@@ -65,6 +68,7 @@ async function withRelations(rows: Array<Doc<Partial<Destination>>>): Promise<De
 }
 
 export interface DestinationFilters {
+  placesOnly?: boolean;
   districtId?: string;
   categoryId?: string;
   subcategoryId?: string;
@@ -87,10 +91,12 @@ export async function fetchDestinations(filters: DestinationFilters = {}): Promi
   else if (filters.sortBy === "views") sorted.sort((a, b) => (b.view_count ?? 0) - (a.view_count ?? 0));
   else sorted.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || a.name.localeCompare(b.name));
 
-  let results = await withRelations(filters.limit ? sorted.slice(0, filters.limit) : sorted);
+  let results = await withRelations(sorted);
+  if (filters.districtId) results = results.filter(d => guideKind(d) !== "food");
+  if (filters.placesOnly) results = results.filter(d => guideKind(d) === "place");
   if (filters.districtSlug) results = results.filter((d) => d.district?.slug === filters.districtSlug);
   if (filters.categorySlug) results = results.filter((d) => d.category?.slug === filters.categorySlug);
-  return results;
+  return filters.limit ? results.slice(0, filters.limit) : results;
 }
 
 export async function fetchDestinationBySlug(slug: string): Promise<DestinationWithRelations | null> {
@@ -127,7 +133,7 @@ export async function fetchDestinationLocation(
       select: ["name", "latitude", "longitude", "content_type"],
     });
     if (!row) return null;
-    return { id: row.id, name: row.name ?? "", latitude: row.latitude ?? null, longitude: row.longitude ?? null, content_type: row.content_type === "food" ? "food" : "destination" };
+    return { id: row.id, name: row.name ?? "", latitude: row.latitude ?? null, longitude: row.longitude ?? null, content_type: row.content_type === "food" || dishName(slug) ? "food" : "destination" };
   } catch (err) {
     unstable_rethrow(err);
     return null;
@@ -143,22 +149,23 @@ export async function fetchDestinationSlugs(): Promise<string[]> {
 export async function searchDestinations(term: string, limit = 20): Promise<DestinationWithRelations[]> {
   const q = term.trim().toLowerCase();
   if (!q) return [];
-  const rows = (await fetchPublishedCards()).filter((d) => d.name.toLowerCase().includes(q)).slice(0, limit);
+  const rows = (await fetchPublishedCards()).filter((d) => [d.name, dishName(d.slug)].some(name => name?.toLowerCase().includes(q))).slice(0, limit);
   return withRelations(rows);
 }
 
 /** Related destinations within the same district (else category). */
 export async function fetchRelatedDestinations(
   destinationId: string,
+  kind: ReturnType<typeof guideKind>,
   districtId?: string | null,
   categoryId?: string | null,
   limit = 4,
 ): Promise<DestinationWithRelations[]> {
   let rows = (await fetchPublishedCards()).filter((d) => d.id !== destinationId);
-  if (districtId) rows = rows.filter((d) => d.district_id === districtId);
-  else if (categoryId) rows = rows.filter((d) => d.category_id === categoryId);
+  if (kind === "place" && districtId) rows = rows.filter((d) => d.district_id === districtId);
+  else if (kind === "place" && categoryId) rows = rows.filter((d) => d.category_id === categoryId);
   rows.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-  return withRelations(rows.slice(0, limit));
+  return (await withRelations(rows)).filter(d => guideKind(d) === kind).slice(0, limit);
 }
 
 /** Approved gallery photos for a destination. */
@@ -188,13 +195,13 @@ function countBy(rows: Card[], key: "district_id" | "category_id"): Record<strin
 }
 
 export async function fetchDestinationCountsByDistrict(): Promise<Record<string, number>> {
-  return countBy(await fetchPublishedCards(), "district_id");
+  return countBy((await withRelations(await fetchPublishedCards())).filter(d => guideKind(d) !== "food"), "district_id");
 }
 
 export async function fetchDestinationCountsByCategory(): Promise<Record<string, number>> {
   return countBy(await fetchPublishedCards(), "category_id");
 }
 
-export async function fetchFeaturedDestinations(limit = 8): Promise<DestinationWithRelations[]> {
-  return fetchDestinations({ featured: true, limit });
+export async function fetchFeaturedDestinations(limit = 8, placesOnly = false): Promise<DestinationWithRelations[]> {
+  return fetchDestinations({ featured: true, limit, placesOnly });
 }

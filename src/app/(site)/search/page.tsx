@@ -37,7 +37,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
       <PageHero
         crumb="Search"
         title="Search Kerala"
-        subtitle="Find destinations across all 14 districts"
+        subtitle="Discover places, art forms and recipes across Kerala"
         image={tileImage("kerala-search", 1600, 600)}
       />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -91,7 +91,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
           ) : (
             <div>
               <p className="mb-6 text-sm font-semibold text-ink-soft">
-                Found <strong className="text-kerala-green">{results.length}</strong> {results.length === 1 ? "destination" : "destinations"} matching “{term}”
+                Found <strong className="text-kerala-green">{results.length}</strong> {results.length === 1 ? "result" : "results"} matching “{term}”
               </p>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {results.map((dest) => (

@@ -57,7 +57,7 @@ export default async function DistrictDetailPage({ params, searchParams }: PageP
 
   // Filter featured destinations to this district
   const districtFeatured = featuredDestinations.filter(
-    (d) => d.district_id === district.id,
+    (d) => d.content_type !== "food" && d.district_id === district.id,
   );
 
   // Get nearby districts (exclude current, take first 3)

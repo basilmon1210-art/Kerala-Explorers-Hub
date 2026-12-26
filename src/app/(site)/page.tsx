@@ -20,8 +20,8 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   // Render per request. The public Firestore read cache deduplicates shared queries.
   const [featured, trending, categories, districts, stories, events] = await Promise.all([
-    fetchFeaturedDestinations(4),
-    fetchDestinations({ limit: 8 }),
+    fetchFeaturedDestinations(4, true),
+    fetchDestinations({ limit: 8, placesOnly: true }),
     fetchCategories(8),
     fetchDistricts(4),
     fetchFeaturedStories(8),

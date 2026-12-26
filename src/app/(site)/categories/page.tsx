@@ -46,7 +46,7 @@ export default async function CategoriesPage() {
                 title={cat.name}
                 subtitle={
                   destinationCounts[cat.id]
-                    ? `${destinationCounts[cat.id]} destinations`
+                    ? `${destinationCounts[cat.id]} ${cat.slug === "culinary" ? "recipes" : cat.slug === "arts-culture" ? "cultural guides" : "destinations"}`
                     : cat.description ?? undefined
                 }
                 {...(covers.get(cat.id) ?? { image: mediaImage(cat.image, `category-${cat.slug}`, 640, 480) })}

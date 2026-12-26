@@ -9,12 +9,14 @@ interface SuggestionFormProps {
   entityId?: string;
   entityType?: string;
   className?: string;
+  actionLabel?: string;
 }
 
 export default function SuggestionForm({
   suggestionType,
   entityId,
   entityType,
+  actionLabel,
   className = "",
 }: SuggestionFormProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -85,13 +87,13 @@ export default function SuggestionForm({
           onClick={() => setIsOpen(true)}
           className="rounded-lg border border-kerala-green/30 bg-kerala-green/10 px-4 py-2 text-sm font-medium text-kerala-green transition-colors hover:bg-kerala-green/20"
         >
-          Suggest {getTypeLabel(suggestionType)}
+          {actionLabel ?? `Suggest ${getTypeLabel(suggestionType)}`}
         </button>
       ) : (
         <div className="rounded-xl border border-ink/10 bg-white p-4 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-semibold text-ink">
-              Suggest {getTypeLabel(suggestionType)}
+              {actionLabel ?? `Suggest ${getTypeLabel(suggestionType)}`}
             </h3>
             <button
               onClick={() => setIsOpen(false)}

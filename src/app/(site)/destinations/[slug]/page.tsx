@@ -1,4 +1,6 @@
 
+import { guideKind } from "@/lib/destinations/guide";
+import CultureOverview from "@/components/destinations/CultureOverview";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -33,22 +35,23 @@ export default async function DestinationDetailPage({ params }: PageProps) {
   const dest = await fetchDestinationBySlug(slug);
   if (!dest) notFound();
 
+  const kind = guideKind(dest);
   const [gallery, relatedDestinations] = await Promise.all([
     fetchDestinationGallery(dest.id),
-    fetchRelatedDestinations(dest.id, dest.district_id, dest.category_id, 4),
+    fetchRelatedDestinations(dest.id, kind, dest.district_id, dest.category_id, 4),
   ]);
 
   const uploaded = dest.cover_image || dest.thumbnail;
   const photo = destinationPhoto(dest.slug, uploaded);
-  const isFood = dest.content_type === "food";
+  const isFood = kind === "food";
   const hasCoordinates = isValidCoord(dest.latitude, dest.longitude);
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": isFood ? "Thing" : "TouristAttraction",
+    "@type": kind === "place" ? "TouristAttraction" : "Article",
     name: dest.name,
     description: dest.short_description || dest.description || "",
-    address: dest.address || undefined,
+    address: kind === "place" ? dest.address || undefined : undefined,
     aggregateRating:
       dest.rating > 0
         ? {
@@ -92,13 +95,14 @@ export default async function DestinationDetailPage({ params }: PageProps) {
         <div className="relative mx-auto w-full max-w-7xl px-4 py-8 sm:py-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Breadcrumb" className="text-sm text-sand/80">
-              <Link
-                href={`/districts/${dest.district?.slug}`}
-                className="hover:text-sand"
-              >
-                {dest.district?.name}
-              </Link>
-              {" · "}
+              {kind === "place" && dest.district && (
+                <>
+                  <Link href={`/districts/${dest.district.slug}`} className="hover:text-sand">
+                    {dest.district.name}
+                  </Link>
+                  {" · "}
+                </>
+              )}
               <Link
                 href={`/categories/${dest.category?.slug}`}
                 className="hover:text-sand"
@@ -145,6 +149,8 @@ export default async function DestinationDetailPage({ params }: PageProps) {
       <div className="mx-auto max-w-7xl px-4 py-10">
         {isFood ? (
           <FoodOverview dest={dest} gallery={gallery} />
+        ) : kind === "culture" ? (
+          <CultureOverview dest={dest} gallery={gallery} />
         ) : (
           <DestinationTabs
             slug={dest.slug}
@@ -160,6 +166,12 @@ export default async function DestinationDetailPage({ params }: PageProps) {
           />
         )}
 
+        {kind === "culture" && (
+          <div className="mt-12">
+            <DestinationComments destinationId={dest.id} />
+          </div>
+        )}
+
         {/* Suggestion Form */}
         <section className="mt-10 rounded-2xl border border-sand-light/30 bg-sand-light/20 p-6">
           <h2 className="font-display text-xl font-bold text-kerala-green">
@@ -167,13 +179,13 @@ export default async function DestinationDetailPage({ params }: PageProps) {
           </h2>
 
           <p className="mt-2 text-sm text-ink-soft">
-            Help us improve this destination by submitting suggestions for
-            updates, corrections, or additional information.
+            Share a correction or suggest something to add to this guide.
           </p>
 
           <div className="mt-4">
             <SuggestionForm
               suggestionType="destination"
+              actionLabel="Suggest a change"
               entityId={dest.id}
               entityType="destination"
             />
@@ -184,7 +196,7 @@ export default async function DestinationDetailPage({ params }: PageProps) {
         {relatedDestinations.length > 0 && (
           <section className="mt-16 border-t border-sand-light pt-10">
             <h2 className="font-display text-2xl font-bold text-kerala-green">
-              Explore Nearby &amp; Similar Destinations
+              {isFood ? "More Kerala recipes" : kind === "culture" ? "More arts and heritage" : "Explore Nearby & Similar Destinations"}
             </h2>
 
             <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">

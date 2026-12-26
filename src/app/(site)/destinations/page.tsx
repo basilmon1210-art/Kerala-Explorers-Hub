@@ -28,6 +28,7 @@ export default async function DestinationsPage({ searchParams }: PageProps) {
 
   const [destinations, districts, categories] = await Promise.all([
     fetchDestinations({
+      placesOnly: true,
       districtSlug: district,
       categorySlug: category,
       sortBy: (sort as "rating" | "name" | "views") || "rating",
@@ -48,7 +49,7 @@ export default async function DestinationsPage({ searchParams }: PageProps) {
         <Suspense fallback={<div className="h-12 w-full animate-pulse rounded-2xl bg-sand-light/50" />}>
           <DestinationFilterBar
             districts={districts}
-            categories={categories}
+            categories={categories.filter(c => !["culinary", "arts-culture"].includes(c.slug))}
             activeDistrict={district}
             activeCategory={category}
             activeSort={sort}
